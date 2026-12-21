@@ -1,0 +1,20 @@
+# Operativsystem
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editorer & IDE:er
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Bygg- & paketfiler
+*.zip
+*.tar.gz
+*.log
+
+# Beroenden
+node_modules/
+vendor/

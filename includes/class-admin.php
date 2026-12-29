@@ -14,6 +14,8 @@ class PKS_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_pks_status', array( __CLASS__, 'handle_status' ) );
+		add_action( 'admin_post_pks_mark_paid', array( __CLASS__, 'handle_mark_paid' ) );
+		add_action( 'admin_post_pks_reject', array( __CLASS__, 'handle_reject' ) );
 		add_action( 'admin_post_pks_delete', array( __CLASS__, 'handle_delete' ) );
 		add_action( 'admin_post_pks_resend', array( __CLASS__, 'handle_resend' ) );
 		add_action( 'admin_post_pks_note', array( __CLASS__, 'handle_note' ) );
@@ -23,8 +25,10 @@ class PKS_Admin {
 	}
 
 	public static function menu() {
-		$stale = PKS_DB::count_stale();
-		$title = 'Presentkort' . ( $stale ? ' <span class="awaiting-mod count-' . (int) $stale . '"><span class="pending-count">' . (int) $stale . '</span></span>' : '' );
+		$waiting = PKS_DB::count_waiting();
+		$stale   = PKS_DB::count_stale();
+		$badge   = $waiting ? $waiting : $stale;
+		$title   = 'Presentkort' . ( $badge ? ' <span class="awaiting-mod count-' . (int) $badge . '"><span class="pending-count">' . (int) $badge . '</span></span>' : '' );
 		add_menu_page( 'Presentkort', $title, self::CAP, self::SLUG, array( __CLASS__, 'page_list' ), 'dashicons-tickets-alt', 58 );
 		add_submenu_page( self::SLUG, 'Presentkort', 'Alla presentkort', self::CAP, self::SLUG, array( __CLASS__, 'page_list' ) );
 		add_submenu_page( self::SLUG, 'Inställningar – Presentkort', 'Inställningar', self::CAP, self::SLUG . '-installningar', array( __CLASS__, 'page_settings' ) );
@@ -40,7 +44,7 @@ class PKS_Admin {
 			'pks-admin',
 			'.pks-admin .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;letter-spacing:.04em;white-space:nowrap}
 .pks-admin .st{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
-.pks-admin .st-ej_matchad{background:#fcf0e3;color:#8a4b08}.pks-admin .st-matchad{background:#e6f4ea;color:#1e6b34}.pks-admin .st-anvand{background:#eceff1;color:#3c434a}
+.pks-admin .st-ej_matchad{background:#fcf0e3;color:#8a4b08}.pks-admin .st-vantar{background:#e7f0fa;color:#0a4b78}.pks-admin .st-matchad{background:#e6f4ea;color:#1e6b34}.pks-admin .st-anvand{background:#eceff1;color:#3c434a}.pks-admin .st-avvisad{background:#fdecea;color:#8a1c13}
 .pks-admin tr.stale td{background:#fff4f4}.pks-admin .stale-badge{display:inline-block;margin-top:3px;background:#b32d2e;color:#fff;border-radius:3px;padding:1px 6px;font-size:11px}
 .pks-admin td form{display:inline-block;margin:0 4px 4px 0}.pks-admin .button.button-link-delete{color:#b32d2e;border-color:#dba9a9}.pks-admin .button.button-link-delete:hover{color:#fff;background:#b32d2e;border-color:#b32d2e}.pks-admin .note-form input[type=text]{width:100%;min-width:140px}
 .pks-admin .mail-no{color:#b32d2e;font-weight:600}.pks-admin td{vertical-align:top}.pks-admin td:nth-child(1),.pks-admin td:nth-child(2),.pks-admin td:nth-child(5){white-space:nowrap}.pks-admin .subsubsub{float:none;margin:8px 0}
@@ -144,12 +148,51 @@ class PKS_Admin {
 		}
 	}
 
+	public static function handle_mark_paid() {
+		self::guard( 'pks_mark_paid' );
+		$id  = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		$row = PKS_DB::get( $id );
+		if ( ! $row ) {
+			self::back( array( 'pks_err' => 'missing' ) );
+		}
+		$already_sent = (int) $row->mail_sent;
+		$res          = PKS_DB::mark_paid( $id );
+		if ( is_wp_error( $res ) ) {
+			self::back( array( 'pks_err' => 'paid' ) );
+		}
+		$row = PKS_DB::get( $id );
+		if ( $already_sent ) {
+			self::back( array( 'pks_msg' => 'paid_already' ) );
+		}
+		if ( ! PKS_DB::claim_send( $row->id ) ) {
+			$fresh = PKS_DB::get( $row->id );
+			if ( $fresh && (int) $fresh->mail_sent ) {
+				self::back( array( 'pks_msg' => 'paid_already' ) );
+			}
+			self::back( array( 'pks_err' => 'mail' ) );
+		}
+		$send = PKS_Mailer::send( $row );
+		$ok   = ! is_wp_error( $send ) && $send['customer'];
+		PKS_DB::finish_send( $row->id, $ok );
+		self::back( $ok ? array( 'pks_msg' => 'paid' ) : array( 'pks_err' => 'mail' ) );
+	}
+
+	public static function handle_reject() {
+		self::guard( 'pks_reject' );
+		$id  = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		$res = PKS_DB::reject( $id );
+		self::back( is_wp_error( $res ) ? array( 'pks_err' => 'reject' ) : array( 'pks_msg' => 'rejected' ) );
+	}
+
 	public static function handle_resend() {
 		self::guard( 'pks_resend' );
 		$id  = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
 		$row = PKS_DB::get( $id );
 		if ( ! $row ) {
 			self::back( array( 'pks_err' => 'missing' ) );
+		}
+		if ( ! (int) $row->mail_sent && ! in_array( $row->status, array( 'matchad', 'anvand' ), true ) ) {
+			self::back( array( 'pks_err' => 'unpaid' ) );
 		}
 		$res = PKS_Mailer::send( $row, true );
 		if ( ! is_wp_error( $res ) && $res['customer'] ) {
@@ -253,6 +296,8 @@ class PKS_Admin {
 		$privacy_raw                = trim( isset( $in['privacy_url'] ) ? (string) $in['privacy_url'] : '' );
 		$new['privacy_url']         = '' === $privacy_raw ? '' : esc_url_raw( $privacy_raw, array( 'http', 'https' ) );
 		$new['delete_on_uninstall'] = empty( $in['delete_on_uninstall'] ) ? 0 : 1;
+		$mode                       = isset( $in['delivery_mode'] ) ? sanitize_key( (string) $in['delivery_mode'] ) : 'manual';
+		$new['delivery_mode']       = 'direct' === $mode ? 'direct' : 'manual';
 
 		update_option( PKS_Settings::OPTION, $new, false );
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '-installningar&pks_msg=saved' ) );
@@ -322,6 +367,28 @@ class PKS_Admin {
         <td>
           <input name="footer_line" id="footer_line" class="regular-text" value="<?php echo esc_attr( $s['footer_line'] ); ?>" placeholder="t.ex. Exempelgatan 1 · 010-000 00 00 · din-sida.se">
           <p class="description">Visas längst ner på kortet, i PDF:en och i e-postsignaturen. Lämna tomt för att dölja.</p>
+        </td>
+      </tr>
+    </table>
+
+    <h2>Leveranssätt</h2>
+    <table class="form-table" role="presentation">
+      <tr>
+        <th scope="row">När presentkortet skickas</th>
+        <td>
+          <fieldset>
+            <legend class="screen-reader-text">Leveranssätt</legend>
+            <label>
+              <input type="radio" name="delivery_mode" value="manual" <?php checked( 'manual', PKS_Settings::delivery_mode() ); ?>>
+              <strong>Manuell bekräftelse</strong> (standard)
+            </label>
+            <p class="description">När kunden klickar ”Jag har betalat” markeras ordern som <em>Väntar på bekräftelse</em>. Ingen PDF och inget giltigt presentkort skickas förrän du klickar <em>Markera som betald</em> i adminlistan. Befintliga installationer från 1.0.0 får det här läget tills du själv väljer något annat.</p>
+            <label>
+              <input type="radio" name="delivery_mode" value="direct" <?php checked( 'direct', PKS_Settings::delivery_mode() ); ?>>
+              <strong>Direkt leverans</strong>
+            </label>
+            <p class="description">Som tidigare: PDF:en skickas när kunden klickar ”Jag har betalat”. Koden gäller ändå inte vid inlösen förrän du har markerat ordern som <em>Matchad</em>.</p>
+          </fieldset>
         </td>
       </tr>
     </table>

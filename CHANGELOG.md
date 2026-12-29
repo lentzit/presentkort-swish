@@ -5,11 +5,17 @@ Formatet bygger på [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och
 
 ## [1.0.1] - 2026-12-29
 ### Tillagt
+- Inställningen **Leveranssätt** med **Manuell bekräftelse** (standard) och **Direkt leverans**.
+- I manuellt läge markerar ”Jag har betalat” ordern som *Väntar på bekräftelse*. Kunden får ingen PDF och koden gäller inte förrän admin klickar **Markera som betald**. Butiken får ett aviseringsmejl med belopp, kod och Swish-meddelande.
+- Adminåtgärderna **Markera som betald** (idempotent, skickar PDF) och **Avvisa**. Statusarna syns och går att filtrera.
 - `SECURITY.md`: stödda versioner (1.0.x) och privat sårbarhetsrapportering via GitHub **Report a vulnerability**.
 - `readme.txt` i WordPress.org-format, inklusive ärlig FAQ om att Swish-betalning stäms av manuellt (inget Swish-API).
 - Tydligare licensfiler för tFPDF (LGPL), Open Sans (full Apache 2.0-text), Montserrat, DejaVu och qrcode.js (MIT).
 - Utkast till skärmdumpar under `.wordpress-org/` med påhittade demodata.
 - `Tested up to: 7.2` i tilläggets huvud.
+
+### Säkerhet / migrering
+- Uppgradering från 1.0.0: om `delivery_mode` saknas sätts **Manuell bekräftelse**. Befintliga order som redan fått PDF lämnas orörda. Koden kan fortfarande bara lösas in när status är *Matchad*.
 
 ### Säkerhet
 - Integritetspolicyns URL begränsas till `http`/`https` vid visning och sparning (samma regel som för logotyp-URL).

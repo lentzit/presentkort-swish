@@ -23,7 +23,7 @@ class PKS_Settings {
 			'min_amount'          => 200,
 			'max_amount'          => 5000,
 			'default_avser'       => 'Valfri vara eller tjänst',
-			'lead_text'           => 'Välj ett belopp eller skriv ett eget och betala enkelt med Swish. Du får presentkortet direkt som PDF via e-post, redo att skriva ut eller skicka vidare. Presentkortet gäller i 12 månader från inköpsdatum.',
+			'lead_text'           => 'Välj ett belopp eller skriv ett eget och betala enkelt med Swish. Presentkortet gäller i 12 månader från inköpsdatum.',
 			'terms_text'          => 'Presentkortet är giltigt i 12 månader från inköpsdatum och kan inte lösas in mot kontanter.',
 			'footer_line'         => '',
 			'contact_info'        => '',
@@ -32,12 +32,35 @@ class PKS_Settings {
 			'from_name'           => $site_name,
 			'privacy_url'         => '',
 			'delete_on_uninstall' => 0,
+			'delivery_mode'       => 'manual',
 		);
 	}
 
 	public static function all() {
 		$saved = get_option( self::OPTION, array() );
 		return wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+	}
+
+	/**
+	 * Saknad nyckel från 1.0.0 betyder att butiken inte valt leveranssätt.
+	 * Säker migrering: manuell bekräftelse, så ingen giltig PDF skickas innan betalningen är kontrollerad.
+	 */
+	public static function maybe_migrate_delivery_mode() {
+		$saved = get_option( self::OPTION, null );
+		if ( ! is_array( $saved ) || isset( $saved['delivery_mode'] ) ) {
+			return;
+		}
+		$saved['delivery_mode'] = 'manual';
+		update_option( self::OPTION, $saved, false );
+	}
+
+	public static function delivery_mode() {
+		$mode = (string) self::get( 'delivery_mode' );
+		return 'direct' === $mode ? 'direct' : 'manual';
+	}
+
+	public static function manual_delivery() {
+		return 'manual' === self::delivery_mode();
 	}
 
 	public static function get( $key ) {
@@ -166,7 +189,14 @@ class PKS_Settings {
 
 	public static function lead_text() {
 		$v = trim( (string) self::get( 'lead_text' ) );
-		return '' !== $v ? $v : self::defaults()['lead_text'];
+		$legacy = 'Välj ett belopp eller skriv ett eget och betala enkelt med Swish. Du får presentkortet direkt som PDF via e-post, redo att skriva ut eller skicka vidare. Presentkortet gäller i 12 månader från inköpsdatum.';
+		if ( '' === $v || $v === $legacy || $v === self::defaults()['lead_text'] ) {
+			if ( self::manual_delivery() ) {
+				return 'Välj ett belopp eller skriv ett eget och betala med Swish. När betalningen är bekräftad skickas presentkortet som PDF till din e-post. Presentkortet gäller i 12 månader från inköpsdatum.';
+			}
+			return 'Välj ett belopp eller skriv ett eget och betala enkelt med Swish. Du får presentkortet direkt som PDF via e-post, redo att skriva ut eller skicka vidare. Presentkortet gäller i 12 månader från inköpsdatum.';
+		}
+		return $v;
 	}
 
 	/** Swishnummer som rena siffror, t.ex. 1234567890. */

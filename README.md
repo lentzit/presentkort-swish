@@ -62,8 +62,8 @@ Exempel:
 
 1. **Kunden väljer belopp och fyller i uppgifter:** Vad presentkortet avser, belopp, namn, e-post, valfritt telefonnummer och valfri hälsning (max 160 tecken).
 2. **Servern skapar ordern och koden:** En kryptografiskt slumpad kod (`PK-XXXX-XXXX`, utan förväxlingsbara tecken som `0/O/1/I/L`) sparas i databasen med status *Ej matchad*. Kunden betalar med Swish via QR-kod (dator) eller *"Öppna Swish"* (mobil) – belopp och kod fylls i automatiskt.
-3. **Automatisk PDF via e-post:** När kunden klickar *"Jag har betalat"* skapas presentkortet som en A5-PDF och skickas till kunden samt som kopia till din interna e-postadress (atomiskt skyddat så varje order bara skickas en gång). Betalningen kontrolleras **inte** automatiskt mot Swish – det finns inget API. Stäm av manuellt innan kortet löses in.
-4. **Avstämning & inlösen i WP-admin:** Jämför inkomna Swish-betalningar (meddelande = kod + rätt belopp) under **Presentkort → Alla presentkort** och klicka **Matchad**. Vid inlösen söker du på koden – endast *Matchade* presentkort kan markeras som **Använd**. Ej matchade kort äldre än 7 dagar flaggas automatiskt.
+3. **Bekräftelse:** När kunden klickar *"Jag har betalat"* beror leveransen på **Leveranssätt**. Standard är **Manuell bekräftelse**: ordern blir *Väntar på bekräftelse*, kunden får ingen PDF och koden gäller inte. Butiken får ett mejl med belopp, kod och Swish-meddelande. **Direkt leverans** skickar PDF:en direkt, som i 1.0.0. Betalningen kontrolleras **inte** automatiskt mot Swish – det finns inget API.
+4. **Avstämning & inlösen i WP-admin:** I manuellt läge: jämför Swish och klicka **Markera som betald**. Då skickas PDF:en och status blir *Matchad*. **Avvisa** stoppar ordern utan PDF. I direktläge: klicka **Matchad** innan inlösen. Endast *Matchade* presentkort kan markeras som **Använd**.
 
 ---
 
@@ -72,6 +72,7 @@ Exempel:
 Under **Presentkort → Inställningar** styr du allt utan att röra kod:
 
 - **Utseende på kortet och i PDF:en:** Kortrubrik (standard `PRESENTKORT`), valfri underrubrik, valfri egen logotyp (PNG/JPEG från mediabiblioteket) och valfri sidfot.
+- **Leveranssätt:** *Manuell bekräftelse* (standard, även vid uppgradering från 1.0.0) eller *Direkt leverans*.
 - **Företag & Swish:** Företagsnamn, Swishnummer, kodprefix (2–6 bokstäver, standard `PK`) och kontaktuppgift vid fel.
 - **Belopp & texter:** Fasta snabbvalsbelopp, min/max-belopp, exempeltext för *"Avser"*, introduktionstext och villkorstext.
 - **E-post & integritet:** Intern kopia-adress, avsändaradress/namn, länk till integritetspolicy samt val om data ska rensas vid avinstallation.
@@ -93,10 +94,11 @@ Utkast med påhittade demodata (företag **Exempelföretaget AB**, Swish **123 4
 
 1. Köpsidan via kortkoden på dator – [`screenshot-1.png`](.wordpress-org/screenshot-1.png)
 2. Köpsidan på mobil – [`screenshot-2.png`](.wordpress-org/screenshot-2.png)
-3. Swish-steget med QR-kod – [`screenshot-3.png`](.wordpress-org/screenshot-3.png)
-4. Genererat PDF-presentkort – [`screenshot-4.png`](.wordpress-org/screenshot-4.png)
-5. Adminlistan – [`screenshot-5.png`](.wordpress-org/screenshot-5.png)
-6. Inställningar – [`screenshot-6.png`](.wordpress-org/screenshot-6.png)
+3. Swish-steget med QR-kod, synlig kod och Swish-meddelande – [`screenshot-3.png`](.wordpress-org/screenshot-3.png)
+4. Kundens steg *Väntar på bekräftelse* – [`screenshot-4.png`](.wordpress-org/screenshot-4.png)
+5. Genererat PDF-presentkort – [`screenshot-5.png`](.wordpress-org/screenshot-5.png)
+6. Adminlistan med väntande order och **Markera som betald** – [`screenshot-6.png`](.wordpress-org/screenshot-6.png)
+7. Inställningen **Leveranssätt** – [`screenshot-7.png`](.wordpress-org/screenshot-7.png)
 
 ---
 

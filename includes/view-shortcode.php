@@ -4,7 +4,7 @@
  * Variabler från PKS_Shortcode::render_html():
  * $h, $atts, $swish, $priv, $card_title, $card_subtitle, $logo_url,
  * $amounts, $min_amount, $max_amount, $selected_amount, $default_avser,
- * $lead_text, $terms_text, $footer_line, $contact_info, $code_prefix.
+ * $lead_text, $terms_text, $footer_line, $contact_info, $code_prefix, $manual.
  */
 defined( 'ABSPATH' ) || exit;
 $terms_lines = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', (string) $terms_text ) ) ) );
@@ -35,7 +35,7 @@ $terms_lines = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\
     <ul class="pks-how">
       <li><span>1</span>Fyll i uppgifterna</li>
       <li><span>2</span>Slutför Swish och bekräfta</li>
-      <li><span>3</span>Presentkortet kommer direkt som PDF till din e-post</li>
+      <li><span>3</span><?php echo ! empty( $manual ) ? 'Presentkortet mejlas när betalningen är bekräftad' : 'Presentkortet kommer direkt som PDF till din e-post'; ?></li>
     </ul>
   </div>
 
@@ -110,14 +110,13 @@ $terms_lines = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\
       <h3 id="pks-swish-h" class="pks-h3" tabindex="-1">Betala med Swish</h3>
       <div class="pks-code-box">
         <p class="pks-code-label">Din unika presentkortskod</p>
-        <p class="pks-code pks-code-blur" id="pks-sw-code" aria-hidden="true"><?php echo esc_html( $code_prefix ); ?>-····-····</p>
-        <p class="pks-sr-only">Koden visas på ditt presentkort</p>
-        <p class="pks-code-help">Koden skickas automatiskt med i Swish och står på ditt presentkort.</p>
+        <p class="pks-code" id="pks-sw-code"><?php echo esc_html( $code_prefix ); ?>-····-····</p>
+        <p class="pks-code-help">Koden skickas automatiskt med i Swish. Den gäller som presentkort först när betalningen är bekräftad.</p>
       </div>
       <dl class="pks-swish">
         <div><dt>Belopp</dt><dd id="pks-sw-belopp">—</dd></div>
         <div><dt>Swishnummer</dt><dd id="pks-sw-num"><?php echo esc_html( '' !== $swish ? $swish : '—' ); ?></dd></div>
-        <div><dt>Meddelande</dt><dd><span id="pks-sw-ref" class="pks-mono pks-code-blur" aria-hidden="true">—</span><span class="pks-sr-only">Koden visas på ditt presentkort</span></dd></div>
+        <div><dt>Meddelande</dt><dd><span id="pks-sw-ref" class="pks-mono">—</span></dd></div>
       </dl>
       <div class="pks-swish-pay pks-only-mobile">
         <a class="pks-btn pks-btn-swish" href="#" id="pks-sw-open">Öppna Swish</a>
@@ -127,16 +126,22 @@ $terms_lines = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\
         <div class="pks-qr" id="pks-qr" role="img" aria-label="QR-kod för Swish-betalning"></div>
         <p class="pks-small">Skanna med Swish-appen. Belopp och meddelande fylls i automatiskt.</p>
       </div>
-      <div class="pks-wait" id="pks-wait" hidden><span class="pks-spinner" aria-hidden="true"></span><p class="pks-wait-t">Skapar ditt presentkort …</p></div>
+      <div class="pks-wait" id="pks-wait" hidden><span class="pks-spinner" aria-hidden="true"></span><p class="pks-wait-t" id="pks-wait-t"><?php echo ! empty( $manual ) ? 'Registrerar din betalning …' : 'Skapar ditt presentkort …'; ?></p></div>
       <div class="pks-actions"><button type="button" class="pks-btn pks-ghost" id="pks-back">Tillbaka</button><button type="button" class="pks-btn" id="pks-done">Jag har betalat</button></div>
     </div>
 
     <div id="pks-step3" hidden>
-      <div class="pks-thanks">
+      <div class="pks-thanks" id="pks-thanks-sent">
         <p class="pks-check" aria-hidden="true">✓</p>
         <h3 id="pks-thanks-h" class="pks-h3" tabindex="-1">Tack!</h3>
-        <p>Presentkortet har skickats som PDF till <strong id="pks-th-mail">din e-post</strong>.</p>
+        <p>Presentkortet har skickats som PDF till <strong class="pks-th-mail">din e-post</strong>.</p>
         <p class="pks-small">Koden står på ditt presentkort. Hittar du inte mejlet? Titta i skräpposten.</p>
+      </div>
+      <div class="pks-thanks" id="pks-thanks-pending" hidden>
+        <p class="pks-check" aria-hidden="true">✓</p>
+        <h3 id="pks-pending-h" class="pks-h3" tabindex="-1">Väntar på bekräftelse</h3>
+        <p>Tack! Vi har tagit emot din bekräftelse. Presentkortet skickas som PDF till <strong class="pks-th-mail">din e-post</strong> när betalningen är kontrollerad.</p>
+        <p class="pks-small">Koden gäller inte som presentkort förrän dess. Du behöver inte göra något mer just nu.</p>
       </div>
       <div class="pks-actions"><button type="button" class="pks-btn" id="pks-close2">Stäng</button></div>
     </div>

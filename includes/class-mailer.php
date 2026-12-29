@@ -125,6 +125,46 @@ class PKS_Mailer {
 		return implode( "\n", $lines ) . "\n";
 	}
 
+	/**
+	 * Aviser butiken om en order som väntar på manuell betalningsbekräftelse.
+	 * Ingen PDF och ingen giltig kod skickas till kunden.
+	 */
+	public static function notify_pending( $row ) {
+		$settings = PKS_Settings::all();
+		$internal = $settings['internal_email'];
+		if ( ! is_email( $internal ) ) {
+			return false;
+		}
+		$headers = array( 'Content-Type: text/plain; charset=UTF-8' );
+		if ( is_email( $settings['from_email'] ) ) {
+			$from_name = '' !== trim( (string) $settings['from_name'] ) ? $settings['from_name'] : PKS_Settings::company_name();
+			$headers[] = '' !== $from_name
+				? sprintf( 'From: %s <%s>', self::header_safe( $from_name ), $settings['from_email'] )
+				: sprintf( 'From: <%s>', $settings['from_email'] );
+		}
+		$headers[] = 'Reply-To: ' . $row->email;
+		$subject   = 'Väntar på bekräftelse: ' . $row->code . ' – ' . PKS_Settings::kr( $row->amount );
+		$body      = implode(
+			"\n",
+			array(
+				'En kund har klickat "Jag har betalat". Presentkortet är inte skickat och koden gäller inte förrän du bekräftar betalningen.',
+				'',
+				'Belopp: ' . PKS_Settings::kr( $row->amount ),
+				'Kod / Swish-meddelande: ' . $row->code,
+				'Avser: ' . $row->avser,
+				'Namn: ' . $row->namn,
+				'E-post: ' . $row->email,
+				'Telefon: ' . ( '' !== $row->phone ? $row->phone : '–' ),
+				'Beställt: ' . $row->created,
+				'',
+				'Kontrollera att Swish-betalningen har kommit in med rätt belopp och meddelande, och klicka sedan "Markera som betald":',
+				admin_url( 'admin.php?page=' . PKS_Admin::SLUG . '&s=' . rawurlencode( $row->code ) ),
+				'',
+			)
+		);
+		return (bool) wp_mail( $internal, $subject, $body, $headers );
+	}
+
 	public static function internal_subject( $row, $is_resend ) {
 		return ( $is_resend ? 'Skickat igen: ' : 'Nytt presentkort: ' ) . $row->code . ' – ' . PKS_Settings::kr( $row->amount );
 	}

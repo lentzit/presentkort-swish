@@ -14,20 +14,21 @@ Sälj digitala presentkort med Swish utan API. Kunden får PDF automatiskt via e
 
 Presentkort (Swish & PDF) är ett lättviktigt WordPress-tillägg från Lentzit AB för att sälja digitala presentkort. Kunden betalar med **Swish** till ett vanligt företagsnummer. Inget Swish-API och inget särskilt Swish-avtal krävs.
 
-När kunden klickar **Jag har betalat** skapas ett A5-presentkort som PDF och skickas automatiskt till kundens e-post, med kopia till webbplatsens interna adress.
+Standardläget **Manuell bekräftelse** skickar ingen PDF förrän butiken har kontrollerat Swish-betalningen. Läget **Direkt leverans** skickar PDF:en när kunden klickar att hen har betalat.
 
 = Funktioner =
 
 * Kortkod `[presentkort_swish]` med responsiv köpdialog och live-förhandsvisning.
 * Swish-QR på dator och knappen **Öppna Swish** i mobil, med belopp och unik kod förifyllda.
 * Automatisk PDF via tFPDF (UTF-8, åäö) utan Imagick eller GD.
-* Adminlista för avstämning: Ej matchad → Matchad → Använd, sök, anteckningar, skicka PDF igen och CSV-export.
+* Leveranssätt: manuell bekräftelse (standard) eller direkt leverans.
+* Adminlista för avstämning: Ej matchad, Väntar på bekräftelse, Matchad, Använd, Avvisad. Markera som betald, avvisa, sök, anteckningar, skicka PDF igen och CSV-export.
 * Inställningar för kortrubrik, underrubrik, logotyp, belopp, villkor, Swishnummer och e-post.
 * Sidcache-vänligt: nonce hämtas färskt via REST när dialogen öppnas.
 
 = Betalning kontrolleras manuellt =
 
-Tillägget har **ingen koppling till Swish API**. PDF:en skickas när kunden själv bekräftar att hen har betalat. Webbplatsägaren måste jämföra inkomna Swish-betalningar (meddelande = presentkortskod, rätt belopp) och sätta status **Matchad** innan kortet löses in. Ej matchade kort äldre än 7 dagar flaggas i admin.
+Tillägget har **ingen koppling till Swish API**. I standardläget skickas ingen giltig PDF när kunden klickar **Jag har betalat**. Ordern väntar tills du klickar **Markera som betald**. Koden kan lösas in först när status är **Matchad**.
 
 == Installation ==
 
@@ -46,11 +47,15 @@ Nej. Tillägget använder ett vanligt Swish-nummer för företag eller förening
 
 = När skickas presentkortet? =
 
-PDF:en skickas när kunden klickar **Jag har betalat**. Det är en manuell bekräftelse, inte en automatisk betalningskontroll. Stäm av mot Swish innan du markerar kortet som **Matchad** och innan det löses in.
+I standardläget **Manuell bekräftelse** skickas PDF:en först när du klickar **Markera som betald** i admin. Kunden ser då att ordern väntar på bekräftelse. I läget **Direkt leverans** skickas PDF:en när kunden klickar **Jag har betalat**. I båda fallen måste du stämma av mot Swish. Koden gäller först när status är **Matchad**.
+
+= Vad händer vid uppgradering från 1.0.0? =
+
+Om leveranssätt saknas väljs **Manuell bekräftelse**. Det är det säkra valet: nya köp skickar inte en giltig PDF innan betalningen är kontrollerad. Order som redan fått PDF i 1.0.0 lämnas som de är.
 
 = Vad händer om kunden klickar betalat utan att swisha? =
 
-Kunden kan få PDF:en, men kortet ligger kvar som **Ej matchad**. Lös bara in kort som är **Matchad** mot en faktisk Swish-betalning med rätt kod och belopp.
+I manuellt läge får kunden ingen PDF och koden gäller inte. Du kan **Avvisa** ordern. I direktläge kan kunden få PDF:en, men kortet är inte inlösbart förrän det är **Matchad**.
 
 = Fungerar tillägget med sidcache? =
 
@@ -64,10 +69,11 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 
 1. Köpsidan via kortkoden `[presentkort_swish]` på dator.
 2. Samma köpsida på mobil.
-3. Swish-steget med QR-kod, belopp och unik kod.
-4. Genererat PDF-presentkort (A5 liggande).
-5. Adminlistan **Presentkort → Alla presentkort**.
-6. Inställningssidan **Presentkort → Inställningar**.
+3. Swish-steget med QR-kod, synlig kod och Swish-meddelande.
+4. Kundens bekräftelse: ordern väntar på bekräftelse.
+5. Genererat PDF-presentkort (A5 liggande).
+6. Adminlistan med väntande order och **Markera som betald**.
+7. Inställningen **Leveranssätt**.
 
 == Changelog ==
 
@@ -75,6 +81,7 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 * Förberedelse inför publik distribution: säkerhetsfil, WordPress.org-readme, licensnoter för tredjepart och utkast till skärmdumpar.
 * Integritetspolicyns URL begränsas till http/https.
 * Tillfälliga PDF-mappar som hamnar under webbroten får enkla åtkomstspärrar.
+* Leveranssätt: manuell bekräftelse som standard, även vid uppgradering från 1.0.0. PDF och giltig kod skickas först efter **Markera som betald**.
 
 = 1.0.0 =
 * Första utgåvan.
@@ -82,7 +89,7 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 == Upgrade Notice ==
 
 = 1.0.1 =
-Dokumentation, licensnoter och mindre säkerhetshärdning. Betalning stäms fortfarande av manuellt mot Swish.
+Manuell betalningsbekräftelse är nu standard. Nya köp skickar ingen giltig PDF förrän du markerar ordern som betald.
 
 == Tredjepartskomponenter ==
 

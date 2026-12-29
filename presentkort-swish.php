@@ -17,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'PKS_VERSION', '1.0.1' );
-define( 'PKS_DB_VERSION', '1' );
+define( 'PKS_DB_VERSION', '2' );
 define( 'PKS_FILE', __FILE__ );
 define( 'PKS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PKS_URL', plugin_dir_url( __FILE__ ) );

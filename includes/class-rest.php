@@ -217,13 +217,19 @@ class PKS_REST {
 		if ( ! $row ) {
 			return self::error( 'pks_not_found', 'Vi hittar inte beställningen. Ladda om sidan och försök igen.', 404 );
 		}
+		if ( 'avvisad' === $row->status ) {
+			return self::error( 'pks_rejected', 'Beställningen är avvisad. Kontakta webbplatsen om du redan har betalat.', 409 );
+		}
+		if ( PKS_Settings::manual_delivery() ) {
+			return self::paid_manual( $row );
+		}
 		if ( (int) $row->mail_sent ) {
-			return self::respond( array( 'ok' => true, 'already' => true, 'email' => $row->email, 'code' => $row->code ) );
+			return self::respond( array( 'ok' => true, 'already' => true, 'pending' => false, 'email' => $row->email, 'code' => $row->code ) );
 		}
 		if ( ! PKS_DB::claim_send( $row->id ) ) {
 			$fresh = PKS_DB::get( $row->id );
 			if ( $fresh && (int) $fresh->mail_sent ) {
-				return self::respond( array( 'ok' => true, 'already' => true, 'email' => $row->email, 'code' => $row->code ) );
+				return self::respond( array( 'ok' => true, 'already' => true, 'pending' => false, 'email' => $row->email, 'code' => $row->code ) );
 			}
 			return self::error( 'pks_busy', 'Presentkortet håller på att skickas. Vänta en liten stund.', 409 );
 		}
@@ -240,6 +246,34 @@ class PKS_REST {
 				500
 			);
 		}
-		return self::respond( array( 'ok' => true, 'already' => false, 'email' => $row->email, 'code' => $row->code ) );
+		return self::respond( array( 'ok' => true, 'already' => false, 'pending' => false, 'email' => $row->email, 'code' => $row->code ) );
+	}
+
+	/** Manuellt läge: markera väntande och avisera butiken. Ingen PDF till kunden. */
+	private static function paid_manual( $row ) {
+		if ( in_array( $row->status, array( 'matchad', 'anvand' ), true ) || (int) $row->mail_sent ) {
+			return self::respond( array( 'ok' => true, 'already' => true, 'pending' => false, 'email' => $row->email ) );
+		}
+		$already = 'vantar' === $row->status;
+		if ( ! $already && ! PKS_DB::mark_waiting( $row->id ) ) {
+			$fresh = PKS_DB::get( $row->id );
+			if ( $fresh && 'vantar' === $fresh->status ) {
+				$already = true;
+			} else {
+				return self::error( 'pks_busy', 'Beställningen kunde inte uppdateras. Försök igen.', 409 );
+			}
+		}
+		$row = PKS_DB::get( $row->id );
+		if ( ! $already ) {
+			PKS_Mailer::notify_pending( $row );
+		}
+		return self::respond(
+			array(
+				'ok'      => true,
+				'already' => $already,
+				'pending' => true,
+				'email'   => $row->email,
+			)
+		);
 	}
 }

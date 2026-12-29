@@ -160,12 +160,20 @@
     clearErrors();
     var btn = this, back = $('#pks-back'), wait = $('#pks-wait');
     state.busy = true; btn.disabled = true; back.disabled = true; wait.hidden = false;
-    $('#pks-live').textContent = 'Skapar ditt presentkort.';
+    var waitText = $('#pks-wait-t');
+    $('#pks-live').textContent = waitText ? waitText.textContent : 'Bearbetar din beställning.';
     post('paid', { code: state.code, token: state.token }).then(function (r) {
       if (!r.ok) { summary((r.data && r.data.message) || 'Något gick fel. Försök igen.'); return; }
-      $('#pks-th-mail').textContent = r.data.email || state.email;
-      show(3); $('#pks-thanks-h').focus();
-      $('#pks-live').textContent = '';
+      var pending = !!(r.data && r.data.pending);
+      var mail = r.data.email || state.email;
+      root.querySelectorAll('.pks-th-mail').forEach(function (el) { el.textContent = mail; });
+      $('#pks-thanks-sent').hidden = pending;
+      $('#pks-thanks-pending').hidden = !pending;
+      show(3);
+      (pending ? $('#pks-pending-h') : $('#pks-thanks-h')).focus();
+      $('#pks-live').textContent = pending
+        ? 'Beställningen väntar på bekräftelse. Presentkortet mejlas när betalningen är kontrollerad.'
+        : 'Presentkortet har skickats till din e-post.';
     }).catch(function () {
       summary('Ingen kontakt med servern. Kontrollera uppkopplingen och försök igen.');
     }).then(function () { state.busy = false; btn.disabled = false; back.disabled = false; wait.hidden = true; });

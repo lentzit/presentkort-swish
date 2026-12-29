@@ -77,6 +77,7 @@ class PKS_Shortcode {
 		$footer_line   = PKS_Settings::footer_line();
 		$contact_info  = PKS_Settings::contact_info();
 		$code_prefix   = PKS_Settings::code_prefix();
+		$manual        = PKS_Settings::manual_delivery();
 
 		// Förvald knapp: sista beloppet i listan (t.ex. 1000 kr).
 		$selected_amount = end( $amounts );

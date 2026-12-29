@@ -69,7 +69,7 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 
 1. Köpsidan via kortkoden `[presentkort_swish]` på dator.
 2. Samma köpsida på mobil.
-3. Swish-steget med QR-kod, synlig kod och Swish-meddelande.
+3. Swish-steget med QR-kod.
 4. Kundens bekräftelse: ordern väntar på bekräftelse.
 5. Genererat PDF-presentkort (A5 liggande).
 6. Adminlistan med väntande order och **Markera som betald**.

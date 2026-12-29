@@ -92,13 +92,34 @@ Sidan med `[presentkort_swish]` kan cachas helt som vanligt:
 
 Utkast med påhittade demodata (företag **Exempelföretaget AB**, Swish **123 456 7890**). Filerna ligger i [`.wordpress-org/`](.wordpress-org/) och är avsedda för granskning innan WordPress.org-publicering.
 
-1. Köpsidan via kortkoden på dator – [`screenshot-1.png`](.wordpress-org/screenshot-1.png)
-2. Köpsidan på mobil – [`screenshot-2.png`](.wordpress-org/screenshot-2.png)
-3. Swish-steget med QR-kod, synlig kod och Swish-meddelande – [`screenshot-3.png`](.wordpress-org/screenshot-3.png)
-4. Kundens steg *Väntar på bekräftelse* – [`screenshot-4.png`](.wordpress-org/screenshot-4.png)
-5. Genererat PDF-presentkort – [`screenshot-5.png`](.wordpress-org/screenshot-5.png)
-6. Adminlistan med väntande order och **Markera som betald** – [`screenshot-6.png`](.wordpress-org/screenshot-6.png)
-7. Inställningen **Leveranssätt** – [`screenshot-7.png`](.wordpress-org/screenshot-7.png)
+**1. Köpsidan via kortkoden på dator**
+
+![Köpsidan via kortkoden på dator](.wordpress-org/screenshot-1.png)
+
+**2. Köpsidan på mobil**
+
+![Köpsidan på mobil](.wordpress-org/screenshot-2.png)
+
+**3. Swish-steget med QR-kod, synlig kod och Swish-meddelande**
+
+![Swish-steget med QR-kod, synlig kod och Swish-meddelande](.wordpress-org/screenshot-3.png)
+
+**4. Kundens steg *Väntar på bekräftelse***
+
+![Kundens steg Väntar på bekräftelse](.wordpress-org/screenshot-4.png)
+
+**5. Genererat PDF-presentkort**
+
+![Genererat PDF-presentkort](.wordpress-org/screenshot-5.png)
+
+**6. Adminlistan med väntande order och **Markera som betald****
+
+![Adminlistan med väntande order och Markera som betald](.wordpress-org/screenshot-6.png)
+
+**7. Inställningen **Leveranssätt****
+
+![Inställningen Leveranssätt](.wordpress-org/screenshot-7.png)
+
 
 ---
 

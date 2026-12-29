@@ -22,6 +22,7 @@ class PKS_Mailer {
 		if ( ! wp_mkdir_p( $dir ) ) {
 			return new WP_Error( 'pks_tmp', 'Kunde inte skapa tillfällig fil.' );
 		}
+		self::protect_temp_dir( $dir );
 		$file = $dir . '/' . PKS_PDF::filename( $row );
 		file_put_contents( $file, $pdf ); // phpcs:ignore
 
@@ -52,12 +53,35 @@ class PKS_Mailer {
 		}
 
 		wp_delete_file( $file );
-		@rmdir( $dir ); // phpcs:ignore
+		self::cleanup_temp_dir( $dir );
 
 		if ( ! $ok_customer ) {
 			error_log( 'Presentkort (Swish & PDF): wp_mail misslyckades till kund för ' . $row->code ); // phpcs:ignore
 		}
 		return array( 'customer' => (bool) $ok_customer, 'internal' => (bool) $ok_internal );
+	}
+
+	/**
+	 * Om WordPress fallback lägger temp under webbroten: spärra kataloglistning och direktåtkomst.
+	 */
+	private static function protect_temp_dir( $dir ) {
+		$real = realpath( $dir );
+		$root = realpath( ABSPATH );
+		if ( ! $real || ! $root || 0 !== strpos( $real, $root . DIRECTORY_SEPARATOR ) ) {
+			return;
+		}
+		file_put_contents( trailingslashit( $dir ) . 'index.php', "<?php\n// Tyst.\n" ); // phpcs:ignore
+		file_put_contents( trailingslashit( $dir ) . '.htaccess', "Require all denied\nDeny from all\n" ); // phpcs:ignore
+	}
+
+	private static function cleanup_temp_dir( $dir ) {
+		foreach ( array( 'index.php', '.htaccess' ) as $extra ) {
+			$p = trailingslashit( $dir ) . $extra;
+			if ( is_file( $p ) ) {
+				wp_delete_file( $p );
+			}
+		}
+		@rmdir( $dir ); // phpcs:ignore
 	}
 
 	private static function header_safe( $s ) {
@@ -99,6 +123,46 @@ class PKS_Mailer {
 			$lines[] = $footer;
 		}
 		return implode( "\n", $lines ) . "\n";
+	}
+
+	/**
+	 * Aviser butiken om en order som väntar på manuell betalningsbekräftelse.
+	 * Ingen PDF och ingen giltig kod skickas till kunden.
+	 */
+	public static function notify_pending( $row ) {
+		$settings = PKS_Settings::all();
+		$internal = $settings['internal_email'];
+		if ( ! is_email( $internal ) ) {
+			return false;
+		}
+		$headers = array( 'Content-Type: text/plain; charset=UTF-8' );
+		if ( is_email( $settings['from_email'] ) ) {
+			$from_name = '' !== trim( (string) $settings['from_name'] ) ? $settings['from_name'] : PKS_Settings::company_name();
+			$headers[] = '' !== $from_name
+				? sprintf( 'From: %s <%s>', self::header_safe( $from_name ), $settings['from_email'] )
+				: sprintf( 'From: <%s>', $settings['from_email'] );
+		}
+		$headers[] = 'Reply-To: ' . $row->email;
+		$subject   = 'Väntar på bekräftelse: ' . $row->code . ' – ' . PKS_Settings::kr( $row->amount );
+		$body      = implode(
+			"\n",
+			array(
+				'En kund har klickat "Jag har betalat". Presentkortet är inte skickat och koden gäller inte förrän du bekräftar betalningen.',
+				'',
+				'Belopp: ' . PKS_Settings::kr( $row->amount ),
+				'Kod / Swish-meddelande: ' . $row->code,
+				'Avser: ' . $row->avser,
+				'Namn: ' . $row->namn,
+				'E-post: ' . $row->email,
+				'Telefon: ' . ( '' !== $row->phone ? $row->phone : '–' ),
+				'Beställt: ' . $row->created,
+				'',
+				'Kontrollera att Swish-betalningen har kommit in med rätt belopp och meddelande, och klicka sedan "Markera som betald":',
+				admin_url( 'admin.php?page=' . PKS_Admin::SLUG . '&s=' . rawurlencode( $row->code ) ),
+				'',
+			)
+		);
+		return (bool) wp_mail( $internal, $subject, $body, $headers );
 	}
 
 	public static function internal_subject( $row, $is_resend ) {

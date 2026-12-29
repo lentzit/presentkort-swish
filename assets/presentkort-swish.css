@@ -84,7 +84,6 @@
 #pks-root .pks-code-box{background:var(--pks-cream);border:1.5px solid var(--pks-copper-l);border-radius:6px;padding:14px;text-align:center;margin:10px 0}
 #pks-root .pks-code-label{margin:0;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--pks-copper);font-weight:700}
 #pks-root .pks-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:700;letter-spacing:.08em;margin:4px 0;color:var(--pks-ink)}
-#pks-root .pks-code-blur{filter:blur(6px);-webkit-user-select:none;-moz-user-select:none;user-select:none;pointer-events:none}
 #pks-root .pks-code-help{margin:4px 0 0;font-size:14px}
 #pks-root .pks-swish{display:grid;gap:8px;margin:12px 0}
 #pks-root .pks-swish div{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:6px 0}

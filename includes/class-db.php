@@ -3,12 +3,14 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Databastabell för presentkort.
- * status: ej_matchad | matchad | anvand
+ * status: ej_matchad | vantar | matchad | anvand | avvisad
+ * Giltig/inlösbar först när status är matchad.
  */
 class PKS_DB {
 
 	const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 tecken, inga 0 O 1 I L.
-	const STATUSES = array( 'ej_matchad', 'matchad', 'anvand' );
+	const STATUSES = array( 'ej_matchad', 'vantar', 'matchad', 'anvand', 'avvisad' );
+	const DELETABLE = array( 'ej_matchad', 'vantar', 'avvisad' );
 
 	public static function table() {
 		global $wpdb;
@@ -18,8 +20,10 @@ class PKS_DB {
 	public static function status_label( $status ) {
 		$labels = array(
 			'ej_matchad' => 'Ej matchad',
+			'vantar'     => 'Väntar på bekräftelse',
 			'matchad'    => 'Matchad',
 			'anvand'     => 'Använd',
+			'avvisad'    => 'Avvisad',
 		);
 		return isset( $labels[ $status ] ) ? $labels[ $status ] : $status;
 	}
@@ -40,7 +44,7 @@ class PKS_DB {
   greeting varchar(160) NOT NULL DEFAULT '',
   created datetime NOT NULL,
   created_gmt datetime NOT NULL,
-  status varchar(12) NOT NULL DEFAULT 'ej_matchad',
+  status varchar(20) NOT NULL DEFAULT 'ej_matchad',
   token_hash char(64) NOT NULL DEFAULT '',
   paid_click_at datetime NULL DEFAULT NULL,
   mail_sent tinyint(1) NOT NULL DEFAULT 0,
@@ -57,13 +61,22 @@ class PKS_DB {
 		update_option( 'pks_db_version', PKS_DB_VERSION, false );
 		if ( false === get_option( PKS_Settings::OPTION ) ) {
 			add_option( PKS_Settings::OPTION, PKS_Settings::defaults(), '', false );
+		} else {
+			PKS_Settings::maybe_migrate_delivery_mode();
 		}
 	}
 
 	public static function maybe_upgrade() {
 		if ( get_option( 'pks_db_version' ) !== PKS_DB_VERSION ) {
 			self::install();
+		} else {
+			PKS_Settings::maybe_migrate_delivery_mode();
 		}
+	}
+
+	/** Koden får lösas in först när betalningen är bekräftad (status matchad). */
+	public static function is_redeemable( $row ) {
+		return $row && 'matchad' === $row->status;
 	}
 
 	/** Slumpar en unik kod PREFIX-XXXX-XXXX med random_int (CSPRNG). */
@@ -194,6 +207,69 @@ class PKS_DB {
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::table() . ' SET mail_sent = 1, mail_sent_at = %s WHERE id = %d', current_time( 'mysql' ), (int) $id ) ); // phpcs:ignore
 	}
 
+	/**
+	 * Kunden har klickat "Jag har betalat" i manuellt läge.
+	 * Idempotent: redan väntande order räknas som lyckad.
+	 */
+	public static function mark_waiting( $id ) {
+		global $wpdb;
+		$row = self::get( $id );
+		if ( ! $row ) {
+			return false;
+		}
+		if ( 'vantar' === $row->status ) {
+			return true;
+		}
+		if ( 'ej_matchad' !== $row->status || (int) $row->mail_sent ) {
+			return false;
+		}
+		$n = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE ' . self::table() . ' SET status = %s, paid_click_at = COALESCE(paid_click_at, %s), status_changed_at = %s WHERE id = %d AND status = %s AND mail_sent = 0', // phpcs:ignore
+				'vantar',
+				current_time( 'mysql' ),
+				current_time( 'mysql' ),
+				(int) $id,
+				'ej_matchad'
+			)
+		);
+		return 1 === (int) $n || 'vantar' === (string) ( self::get( $id )->status ?? '' );
+	}
+
+	/**
+	 * Admin bekräftar betalning. Idempotent om ordern redan är matchad eller använd.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function mark_paid( $id ) {
+		$row = self::get( $id );
+		if ( ! $row ) {
+			return new WP_Error( 'pks_paid', 'Presentkortet finns inte.' );
+		}
+		if ( in_array( $row->status, array( 'matchad', 'anvand' ), true ) ) {
+			return true;
+		}
+		if ( 'vantar' !== $row->status ) {
+			return new WP_Error( 'pks_paid', 'Bara order som väntar på bekräftelse kan markeras som betalda.' );
+		}
+		return self::set_status( $id, 'matchad' );
+	}
+
+	/** Avvisa en obetald eller väntande order. Idempotent om redan avvisad. */
+	public static function reject( $id ) {
+		$row = self::get( $id );
+		if ( ! $row ) {
+			return new WP_Error( 'pks_reject', 'Presentkortet finns inte.' );
+		}
+		if ( 'avvisad' === $row->status ) {
+			return true;
+		}
+		if ( ! in_array( $row->status, array( 'ej_matchad', 'vantar' ), true ) ) {
+			return new WP_Error( 'pks_reject', 'Bara ej matchade eller väntande order kan avvisas.' );
+		}
+		return self::set_status( $id, 'avvisad' );
+	}
+
 	/** Ändrar status. Regel: "anvand" kräver att koden är "matchad". */
 	public static function set_status( $id, $status ) {
 		global $wpdb;
@@ -204,8 +280,11 @@ class PKS_DB {
 		if ( ! $row ) {
 			return new WP_Error( 'pks_status', 'Presentkortet finns inte.' );
 		}
-		if ( 'anvand' === $status && 'matchad' !== $row->status ) {
-			return new WP_Error( 'pks_status', 'Bara matchade presentkort (betalning hittad) kan markeras som använda.' );
+		if ( 'anvand' === $status && ! self::is_redeemable( $row ) ) {
+			return new WP_Error( 'pks_status', 'Bara matchade presentkort (betalning bekräftad) kan markeras som använda.' );
+		}
+		if ( 'matchad' === $status && 'avvisad' === $row->status ) {
+			return new WP_Error( 'pks_status', 'Avvisade presentkort kan inte markeras som matchade.' );
 		}
 		$wpdb->update(
 			self::table(),
@@ -222,23 +301,27 @@ class PKS_DB {
 		$wpdb->update( self::table(), array( 'note' => $note ), array( 'id' => (int) $id ), array( '%s' ), array( '%d' ) );
 	}
 
-	/** Raderar en order. Bara status ej_matchad tas bort (atomiskt i WHERE). */
+	/** Raderar en order som inte är betald/inlöst. */
 	public static function delete_unmatched( $id ) {
 		global $wpdb;
 		$row = self::get( $id );
 		if ( ! $row ) {
 			return new WP_Error( 'pks_delete', 'Presentkortet finns inte.' );
 		}
-		if ( 'ej_matchad' !== $row->status ) {
-			return new WP_Error( 'pks_delete', 'Bara ej matchade presentkort kan raderas.' );
+		if ( ! in_array( $row->status, self::DELETABLE, true ) ) {
+			return new WP_Error( 'pks_delete', 'Bara ej matchade, väntande eller avvisade presentkort kan raderas.' );
 		}
-		$n = $wpdb->delete(
-			self::table(),
-			array( 'id' => (int) $id, 'status' => 'ej_matchad' ),
-			array( '%d', '%s' )
+		$n = $wpdb->query(
+			$wpdb->prepare(
+				'DELETE FROM ' . self::table() . ' WHERE id = %d AND status IN (%s, %s, %s)', // phpcs:ignore
+				(int) $id,
+				'ej_matchad',
+				'vantar',
+				'avvisad'
+			)
 		);
 		if ( 1 !== (int) $n ) {
-			return new WP_Error( 'pks_delete', 'Bara ej matchade presentkort kan raderas.' );
+			return new WP_Error( 'pks_delete', 'Presentkortet kunde inte raderas.' );
 		}
 		return $row;
 	}
@@ -274,10 +357,14 @@ class PKS_DB {
 	public static function count_stale( $days = 7 ) {
 		global $wpdb;
 		$cut = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::table() . " WHERE status = 'ej_matchad' AND created_gmt < %s", $cut ) ); // phpcs:ignore
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::table() . " WHERE status IN ('ej_matchad','vantar') AND created_gmt < %s", $cut ) ); // phpcs:ignore
+	}
+
+	public static function count_waiting() {
+		return self::count( 'vantar' );
 	}
 
 	public static function is_stale( $row, $days = 7 ) {
-		return 'ej_matchad' === $row->status && strtotime( $row->created_gmt . ' UTC' ) < time() - $days * DAY_IN_SECONDS;
+		return in_array( $row->status, array( 'ej_matchad', 'vantar' ), true ) && strtotime( $row->created_gmt . ' UTC' ) < time() - $days * DAY_IN_SECONDS;
 	}
 }

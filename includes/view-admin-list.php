@@ -11,17 +11,24 @@ $pages    = max( 1, (int) ceil( $total / $per_page ) );
 $stale    = PKS_DB::count_stale();
 $base     = admin_url( 'admin.php?page=' . PKS_Admin::SLUG );
 $csv_url  = wp_nonce_url( add_query_arg( array_filter( array( 'action' => 'pks_csv', 'status' => $status, 's' => $search ) ), admin_url( 'admin-post.php' ) ), 'pks_csv' );
+$manual   = PKS_Settings::manual_delivery();
 $msgs     = array(
-	'status'  => 'Status uppdaterad.',
-	'resent'  => 'Presentkortet skickades igen till kunden och internt.',
-	'note'    => 'Anteckningen sparad.',
-	'deleted' => 'Presentkortet raderades.',
+	'status'       => 'Status uppdaterad.',
+	'resent'       => 'Presentkortet skickades igen till kunden och internt.',
+	'note'         => 'Anteckningen sparad.',
+	'deleted'      => 'Presentkortet raderades.',
+	'paid'         => 'Betalningen är bekräftad och presentkortet har skickats.',
+	'paid_already' => 'Betalningen var redan bekräftad. Inget nytt presentkort skickades.',
+	'rejected'     => 'Ordern avvisades. Ingen PDF skickades.',
 );
 $errs     = array(
 	'status'  => 'Statusen kunde inte ändras. Bara matchade presentkort kan markeras som använda.',
-	'mail'    => 'Mejlet kunde inte skickas. Kontrollera e-postinställningarna (SMTP).',
+	'mail'    => 'Mejlet kunde inte skickas. Kontrollera e-postinställningarna (SMTP). Ordern kan vara markerad som betald – använd Skicka PDF igen.',
 	'missing' => 'Presentkortet finns inte.',
-	'delete'  => 'Presentkortet kunde inte raderas. Bara ej matchade presentkort kan raderas.',
+	'delete'  => 'Presentkortet kunde inte raderas. Bara ej matchade, väntande eller avvisade presentkort kan raderas.',
+	'paid'    => 'Ordern kunde inte markeras som betald.',
+	'reject'  => 'Ordern kunde inte avvisas.',
+	'unpaid'  => 'PDF kan bara skickas efter att betalningen är bekräftad.',
 );
 if ( isset( $_GET['pks_msg'] ) && 'deleted' === sanitize_key( wp_unslash( $_GET['pks_msg'] ) ) ) {
 	$code = isset( $_GET['pks_code'] ) ? sanitize_text_field( wp_unslash( $_GET['pks_code'] ) ) : '';
@@ -32,8 +39,10 @@ if ( isset( $_GET['pks_msg'] ) && 'deleted' === sanitize_key( wp_unslash( $_GET[
 $filters  = array(
 	''           => 'Alla',
 	'ej_matchad' => 'Ej matchad',
+	'vantar'     => 'Väntar på bekräftelse',
 	'matchad'    => 'Matchad',
 	'anvand'     => 'Använd',
+	'avvisad'    => 'Avvisad',
 );
 $hidden = function () use ( $status, $search, $paged ) {
 	echo '<input type="hidden" name="r_status" value="' . esc_attr( $status ) . '"><input type="hidden" name="r_s" value="' . esc_attr( $search ) . '"><input type="hidden" name="r_paged" value="' . esc_attr( $paged ) . '">';
@@ -47,17 +56,21 @@ $hidden = function () use ( $status, $search, $paged ) {
   <?php if ( '' === PKS_Settings::swish_digits() ) : ?>
   <div class="notice notice-warning"><p><strong>Swishnummer saknas.</strong> Gå till <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . PKS_Admin::SLUG . '-installningar' ) ); ?>">Presentkort › Inställningar</a> och ange ditt Swishnummer.</p></div>
   <?php endif; ?>
-  <?php if ( isset( $_GET['pks_msg'], $msgs[ $_GET['pks_msg'] ] ) ) : ?>
-  <div class="notice notice-success is-dismissible"><p><?php echo esc_html( $msgs[ sanitize_key( $_GET['pks_msg'] ) ] ); ?></p></div>
+  <?php if ( isset( $_GET['pks_msg'] ) && isset( $msgs[ sanitize_key( wp_unslash( $_GET['pks_msg'] ) ) ] ) ) : ?>
+  <div class="notice notice-success is-dismissible" role="status"><p><?php echo esc_html( $msgs[ sanitize_key( wp_unslash( $_GET['pks_msg'] ) ) ] ); ?></p></div>
   <?php endif; ?>
-  <?php if ( isset( $_GET['pks_err'], $errs[ $_GET['pks_err'] ] ) ) : ?>
-  <div class="notice notice-error is-dismissible"><p><?php echo esc_html( $errs[ sanitize_key( $_GET['pks_err'] ) ] ); ?></p></div>
+  <?php if ( isset( $_GET['pks_err'] ) && isset( $errs[ sanitize_key( wp_unslash( $_GET['pks_err'] ) ) ] ) ) : ?>
+  <div class="notice notice-error is-dismissible" role="alert"><p><?php echo esc_html( $errs[ sanitize_key( wp_unslash( $_GET['pks_err'] ) ) ] ); ?></p></div>
   <?php endif; ?>
   <?php if ( $stale ) : ?>
-  <div class="notice notice-warning"><p><strong><?php echo (int) $stale; ?> presentkort är ej matchade sedan mer än 7 dagar.</strong> Kontrollera Swish/kontoutdraget, följ upp med kunden eller makulera. Raderna är markerade i rött.</p></div>
+  <div class="notice notice-warning"><p><strong><?php echo (int) $stale; ?> presentkort är obetalda eller väntar på bekräftelse sedan mer än 7 dagar.</strong> Kontrollera Swish/kontoutdraget, följ upp med kunden eller avvisa. Raderna är markerade i rött.</p></div>
   <?php endif; ?>
 
-  <p>Avstämning: jämför Swish-betalningarna (meddelande = kod, rätt belopp) med listan och klicka <em>Matchad</em>. Vid inlösen: sök på koden – bara <em>Matchad</em> får användas.</p>
+  <?php if ( $manual ) : ?>
+  <p>Leveranssätt: <strong>Manuell bekräftelse</strong>. Jämför Swish-betalningen (meddelande = kod, rätt belopp) och klicka <em>Markera som betald</em>. Först då skickas PDF:en och koden kan lösas in.</p>
+  <?php else : ?>
+  <p>Leveranssätt: <strong>Direkt leverans</strong>. PDF:en skickas när kunden klickar att hen har betalat. Jämför ändå Swish och klicka <em>Matchad</em> innan koden löses in.</p>
+  <?php endif; ?>
 
   <ul class="subsubsub">
     <?php
@@ -102,6 +115,8 @@ $hidden = function () use ( $status, $search, $paged ) {
         <td><?php
         if ( (int) $r->mail_sent ) {
         	echo 'Skickat<br><small>' . esc_html( mysql2date( 'Y-m-d H:i', $r->mail_sent_at ) ) . '</small>';
+        } elseif ( 'vantar' === $r->status ) {
+        	echo '<small>Väntar på bekräftelse</small>';
         } elseif ( $r->paid_click_at ) {
         	echo '<span class="mail-no">Misslyckades</span>';
         } else {
@@ -109,9 +124,16 @@ $hidden = function () use ( $status, $search, $paged ) {
         }
         ?></td>
         <td>
+          <?php if ( 'vantar' === $r->status ) : ?>
+          <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+            <input type="hidden" name="action" value="pks_mark_paid"><input type="hidden" name="id" value="<?php echo (int) $r->id; ?>">
+            <?php wp_nonce_field( 'pks_mark_paid' ); $hidden(); ?>
+            <button type="submit" class="button button-small button-primary">Markera som betald</button>
+          </form>
+          <?php endif; ?>
           <?php
           $transitions = array(
-          	'ej_matchad' => array( array( 'matchad', 'Matchad', true, '' ) ),
+          	'ej_matchad' => ( ! $manual || (int) $r->mail_sent ) ? array( array( 'matchad', 'Matchad', true, '' ) ) : array(),
           	'matchad'    => array( array( 'anvand', 'Använd', true, '' ), array( 'ej_matchad', 'Ej matchad', false, 'Sätta tillbaka till Ej matchad?' ) ),
           	'anvand'     => array( array( 'matchad', 'Ångra använd', false, 'Ångra och sätta tillbaka till Matchad?' ) ),
           );
@@ -122,12 +144,21 @@ $hidden = function () use ( $status, $search, $paged ) {
             <button type="submit" class="button button-small<?php echo $t[2] ? ' button-primary' : ''; ?>"><?php echo esc_html( $t[1] ); ?></button>
           </form>
           <?php endforeach; ?>
+          <?php if ( (int) $r->mail_sent || in_array( $r->status, array( 'matchad', 'anvand' ), true ) ) : ?>
           <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
             <input type="hidden" name="action" value="pks_resend"><input type="hidden" name="id" value="<?php echo (int) $r->id; ?>">
             <?php wp_nonce_field( 'pks_resend' ); $hidden(); ?>
             <button type="submit" class="button button-small" onclick="return confirm('Skicka presentkortet (PDF) igen till kunden och internt?')">Skicka PDF igen</button>
           </form>
-          <?php if ( 'ej_matchad' === $r->status ) : ?>
+          <?php endif; ?>
+          <?php if ( in_array( $r->status, array( 'ej_matchad', 'vantar' ), true ) ) : ?>
+          <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( 'Avvisa order ' . $r->code . '? Ingen PDF skickas.' ); ?>')">
+            <input type="hidden" name="action" value="pks_reject"><input type="hidden" name="id" value="<?php echo (int) $r->id; ?>">
+            <?php wp_nonce_field( 'pks_reject' ); $hidden(); ?>
+            <button type="submit" class="button button-small">Avvisa</button>
+          </form>
+          <?php endif; ?>
+          <?php if ( in_array( $r->status, PKS_DB::DELETABLE, true ) ) : ?>
           <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( 'Radera presentkort ' . $r->code . '? Detta går inte att ångra.' ); ?>')">
             <input type="hidden" name="action" value="pks_delete"><input type="hidden" name="id" value="<?php echo (int) $r->id; ?>">
             <?php wp_nonce_field( 'pks_delete_' . (int) $r->id ); $hidden(); ?>

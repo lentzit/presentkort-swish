@@ -3,8 +3,9 @@
  * Plugin Name:       Presentkort (Swish & PDF)
  * Plugin URI:        https://lentzit.se
  * Description:       Sälj digitala presentkort med Swish (vanligt företagsnummer, utan API) och automatisk PDF via e-post. Kortkod: [presentkort_swish]
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
+ * Tested up to:      7.2
  * Requires PHP:      7.4
  * Author:            Lentzit AB
  * Author URI:        https://lentzit.se
@@ -15,8 +16,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PKS_VERSION', '1.0.0' );
-define( 'PKS_DB_VERSION', '1' );
+define( 'PKS_VERSION', '1.0.1' );
+define( 'PKS_DB_VERSION', '2' );
 define( 'PKS_FILE', __FILE__ );
 define( 'PKS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PKS_URL', plugin_dir_url( __FILE__ ) );

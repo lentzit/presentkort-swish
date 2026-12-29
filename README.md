@@ -24,7 +24,7 @@ Utvecklat av **[Lentzit AB](https://lentzit.se)** · Licens: **GPL-2.0-or-later*
 
 ## Installation
 
-1. Ladda ner `presentkort-swish-1.0.0.zip` från [Releases](https://github.com/lentzit/presentkort-swish/releases).
+1. Ladda ner `presentkort-swish-1.0.1.zip` från [Releases](https://github.com/lentzit/presentkort-swish/releases).
 2. Gå till **Tillägg → Lägg till nytt → Ladda upp tillägg** i WordPress och välj `.zip`-filen.
 3. Aktivera **Presentkort (Swish & PDF)**.
 4. Gå till **Presentkort → Inställningar** och fyll i ditt **Swishnummer** samt övriga uppgifter.
@@ -62,7 +62,7 @@ Exempel:
 
 1. **Kunden väljer belopp och fyller i uppgifter:** Vad presentkortet avser, belopp, namn, e-post, valfritt telefonnummer och valfri hälsning (max 160 tecken).
 2. **Servern skapar ordern och koden:** En kryptografiskt slumpad kod (`PK-XXXX-XXXX`, utan förväxlingsbara tecken som `0/O/1/I/L`) sparas i databasen med status *Ej matchad*. Kunden betalar med Swish via QR-kod (dator) eller *"Öppna Swish"* (mobil) – belopp och kod fylls i automatiskt.
-3. **Automatisk PDF via e-post:** När kunden klickar *"Jag har betalat"* skapas presentkortet som en A5-PDF och skickas till kunden samt som kopia till din interna e-postadress (atomiskt skyddat så varje order bara skickas en gång).
+3. **Automatisk PDF via e-post:** När kunden klickar *"Jag har betalat"* skapas presentkortet som en A5-PDF och skickas till kunden samt som kopia till din interna e-postadress (atomiskt skyddat så varje order bara skickas en gång). Betalningen kontrolleras **inte** automatiskt mot Swish – det finns inget API. Stäm av manuellt innan kortet löses in.
 4. **Avstämning & inlösen i WP-admin:** Jämför inkomna Swish-betalningar (meddelande = kod + rätt belopp) under **Presentkort → Alla presentkort** och klicka **Matchad**. Vid inlösen söker du på koden – endast *Matchade* presentkort kan markeras som **Använd**. Ej matchade kort äldre än 7 dagar flaggas automatiskt.
 
 ---
@@ -87,11 +87,28 @@ Sidan med `[presentkort_swish]` kan cachas helt som vanligt:
 
 ---
 
-## Tredjepartskod
+## Skärmdumpar
 
-- **tFPDF 1.34** (LGPL) i `lib/tfpdf/`
-- **Typsnitt:** Open Sans (Apache 2.0), Montserrat Light (OFL 1.1), DejaVu Sans Mono Bold (fri licens) – licensfiler finns i `lib/tfpdf/font/unifont/`
-- **qrcode-generator 1.4.4** av Kazuhiko Arase (MIT) i `assets/qrcode.js`
+Utkast med påhittade demodata (företag **Exempelföretaget AB**, Swish **123 456 7890**). Filerna ligger i [`.wordpress-org/`](.wordpress-org/) och är avsedda för granskning innan WordPress.org-publicering.
+
+1. Köpsidan via kortkoden på dator – [`screenshot-1.png`](.wordpress-org/screenshot-1.png)
+2. Köpsidan på mobil – [`screenshot-2.png`](.wordpress-org/screenshot-2.png)
+3. Swish-steget med QR-kod – [`screenshot-3.png`](.wordpress-org/screenshot-3.png)
+4. Genererat PDF-presentkort – [`screenshot-4.png`](.wordpress-org/screenshot-4.png)
+5. Adminlistan – [`screenshot-5.png`](.wordpress-org/screenshot-5.png)
+6. Inställningar – [`screenshot-6.png`](.wordpress-org/screenshot-6.png)
+
+---
+
+## Tredjepartskomponenter
+
+- **tFPDF 1.34** – LGPL. Källkod i `lib/tfpdf/`, licens i [`lib/tfpdf/LICENSE`](lib/tfpdf/LICENSE).
+- **Open Sans** – Apache License 2.0. Licens: [`lib/tfpdf/font/unifont/OpenSans_LICENSE.txt`](lib/tfpdf/font/unifont/OpenSans_LICENSE.txt).
+- **Montserrat Light** – SIL Open Font License 1.1. Licens: [`lib/tfpdf/font/unifont/Montserrat_LICENSE.txt`](lib/tfpdf/font/unifont/Montserrat_LICENSE.txt).
+- **DejaVu Sans Mono Bold** – Bitstream Vera-licens och DejaVu-ändringar i public domain. Licens: [`lib/tfpdf/font/unifont/DejaVu_LICENSE.txt`](lib/tfpdf/font/unifont/DejaVu_LICENSE.txt).
+- **qrcode-generator 1.4.4** av Kazuhiko Arase – MIT. Källkod i `assets/qrcode.js`, licens i [`assets/qrcode.LICENSE.txt`](assets/qrcode.LICENSE.txt).
+
+Alla ovanstående licenser är förenliga med tilläggets **GPL-2.0-or-later**. Apache 2.0 är förenlig med GPL version 3, som omfattas av "or later". Open Sans får inte distribueras under GPL i sig, men får följa med i ett GPL-tillägg när Apache-licensen och upphovsrättsnotisen följer med.
 
 ---
 

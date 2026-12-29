@@ -188,7 +188,10 @@ class PKS_Settings {
 		if ( '' === $url && function_exists( 'get_privacy_policy_url' ) ) {
 			$url = (string) get_privacy_policy_url();
 		}
-		return $url;
+		if ( '' === $url ) {
+			return '';
+		}
+		return esc_url_raw( $url, array( 'http', 'https' ) );
 	}
 
 	/** Belopp för visning: 1000 -> "1 000 kr". */

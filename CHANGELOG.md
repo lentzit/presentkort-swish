@@ -3,6 +3,21 @@
 Alla väsentliga ändringar i **Presentkort (Swish & PDF)** (`presentkort-swish`) dokumenteras i den här filen.  
 Formatet bygger på [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet följer [Semantisk versionshantering](https://semver.org/lang/sv/).
 
+## [1.0.1] - 2026-12-29
+### Tillagt
+- `SECURITY.md`: stödda versioner (1.0.x) och privat sårbarhetsrapportering via GitHub **Report a vulnerability**.
+- `readme.txt` i WordPress.org-format, inklusive ärlig FAQ om att Swish-betalning stäms av manuellt (inget Swish-API).
+- Tydligare licensfiler för tFPDF (LGPL), Open Sans (full Apache 2.0-text), Montserrat, DejaVu och qrcode.js (MIT).
+- Utkast till skärmdumpar under `.wordpress-org/` med påhittade demodata.
+- `Tested up to: 7.2` i tilläggets huvud.
+
+### Säkerhet
+- Integritetspolicyns URL begränsas till `http`/`https` vid visning och sparning (samma regel som för logotyp-URL).
+- Om WordPress lägger tillfällig PDF-mapp under webbroten (`get_temp_dir()`-fallback till `wp-content`) skrivs `index.php` och `.htaccess` som enkel åtkomstspärr. PDF:erna lagras fortfarande inte i `uploads` och raderas efter utskick.
+
+### Ändrat
+- Version 1.0.1.
+
 ## [1.0.0] - 2026-12-21
 ### Tillagt
 - Första utgåvan av **Presentkort (Swish & PDF)** (`presentkort-swish`) av **Lentzit AB**.

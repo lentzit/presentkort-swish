@@ -133,6 +133,12 @@ class PKS_Admin {
 			wp_delete_file( $file );
 			$dir = dirname( $file );
 			if ( is_dir( $dir ) ) {
+				foreach ( array( 'index.php', '.htaccess' ) as $extra ) {
+					$p = trailingslashit( $dir ) . $extra;
+					if ( is_file( $p ) ) {
+						wp_delete_file( $p );
+					}
+				}
 				@rmdir( $dir ); // phpcs:ignore
 			}
 		}
@@ -244,7 +250,8 @@ class PKS_Admin {
 			}
 		}
 		$new['from_name']           = sanitize_text_field( isset( $in['from_name'] ) ? (string) $in['from_name'] : '' );
-		$new['privacy_url']         = esc_url_raw( isset( $in['privacy_url'] ) ? (string) $in['privacy_url'] : '' );
+		$privacy_raw                = trim( isset( $in['privacy_url'] ) ? (string) $in['privacy_url'] : '' );
+		$new['privacy_url']         = '' === $privacy_raw ? '' : esc_url_raw( $privacy_raw, array( 'http', 'https' ) );
 		$new['delete_on_uninstall'] = empty( $in['delete_on_uninstall'] ) ? 0 : 1;
 
 		update_option( PKS_Settings::OPTION, $new, false );

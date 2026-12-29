@@ -1,0 +1,3 @@
+# WordPress.org-utkast (skärmdumpar) ska inte följa med i källkodsarkiv.
+.wordpress-org export-ignore
+.wordpress-org/** export-ignore

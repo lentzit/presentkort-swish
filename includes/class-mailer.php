@@ -22,6 +22,7 @@ class PKS_Mailer {
 		if ( ! wp_mkdir_p( $dir ) ) {
 			return new WP_Error( 'pks_tmp', 'Kunde inte skapa tillfällig fil.' );
 		}
+		self::protect_temp_dir( $dir );
 		$file = $dir . '/' . PKS_PDF::filename( $row );
 		file_put_contents( $file, $pdf ); // phpcs:ignore
 
@@ -52,12 +53,35 @@ class PKS_Mailer {
 		}
 
 		wp_delete_file( $file );
-		@rmdir( $dir ); // phpcs:ignore
+		self::cleanup_temp_dir( $dir );
 
 		if ( ! $ok_customer ) {
 			error_log( 'Presentkort (Swish & PDF): wp_mail misslyckades till kund för ' . $row->code ); // phpcs:ignore
 		}
 		return array( 'customer' => (bool) $ok_customer, 'internal' => (bool) $ok_internal );
+	}
+
+	/**
+	 * Om WordPress fallback lägger temp under webbroten: spärra kataloglistning och direktåtkomst.
+	 */
+	private static function protect_temp_dir( $dir ) {
+		$real = realpath( $dir );
+		$root = realpath( ABSPATH );
+		if ( ! $real || ! $root || 0 !== strpos( $real, $root . DIRECTORY_SEPARATOR ) ) {
+			return;
+		}
+		file_put_contents( trailingslashit( $dir ) . 'index.php', "<?php\n// Tyst.\n" ); // phpcs:ignore
+		file_put_contents( trailingslashit( $dir ) . '.htaccess', "Require all denied\nDeny from all\n" ); // phpcs:ignore
+	}
+
+	private static function cleanup_temp_dir( $dir ) {
+		foreach ( array( 'index.php', '.htaccess' ) as $extra ) {
+			$p = trailingslashit( $dir ) . $extra;
+			if ( is_file( $p ) ) {
+				wp_delete_file( $p );
+			}
+		}
+		@rmdir( $dir ); // phpcs:ignore
 	}
 
 	private static function header_safe( $s ) {

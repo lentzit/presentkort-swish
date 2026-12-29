@@ -100,9 +100,9 @@ Utkast med påhittade demodata (företag **Exempelföretaget AB**, Swish **123 4
 
 ![Köpsidan på mobil](.wordpress-org/screenshot-2.png)
 
-**3. Swish-steget med QR-kod, synlig kod och Swish-meddelande**
+**3. Swish-steget med QR-kod**
 
-![Swish-steget med QR-kod, synlig kod och Swish-meddelande](.wordpress-org/screenshot-3.png)
+![Swish-steget med QR-kod](.wordpress-org/screenshot-3.png)
 
 **4. Kundens steg *Väntar på bekräftelse***
 

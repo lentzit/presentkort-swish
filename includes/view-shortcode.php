@@ -110,13 +110,14 @@ $terms_lines = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\
       <h3 id="pks-swish-h" class="pks-h3" tabindex="-1">Betala med Swish</h3>
       <div class="pks-code-box">
         <p class="pks-code-label">Din unika presentkortskod</p>
-        <p class="pks-code" id="pks-sw-code"><?php echo esc_html( $code_prefix ); ?>-····-····</p>
-        <p class="pks-code-help">Koden skickas automatiskt med i Swish. Den gäller som presentkort först när betalningen är bekräftad.</p>
+        <p class="pks-code pks-code-blur" id="pks-sw-code" aria-hidden="true"><?php echo esc_html( $code_prefix ); ?>-····-····</p>
+        <p class="pks-sr-only">Koden skickas med e-post när betalningen är bekräftad.</p>
+        <p class="pks-code-help">Koden skickas automatiskt med i Swish. Den gäller som presentkort först när betalningen är bekräftad av oss.</p>
       </div>
       <dl class="pks-swish">
         <div><dt>Belopp</dt><dd id="pks-sw-belopp">—</dd></div>
         <div><dt>Swishnummer</dt><dd id="pks-sw-num"><?php echo esc_html( '' !== $swish ? $swish : '—' ); ?></dd></div>
-        <div><dt>Meddelande</dt><dd><span id="pks-sw-ref" class="pks-mono">—</span></dd></div>
+        <div><dt>Meddelande</dt><dd><span id="pks-sw-ref" class="pks-mono pks-code-blur" aria-hidden="true">—</span><span class="pks-sr-only">Koden skickas med e-post när betalningen är bekräftad.</span></dd></div>
       </dl>
       <div class="pks-swish-pay pks-only-mobile">
         <a class="pks-btn pks-btn-swish" href="#" id="pks-sw-open">Öppna Swish</a>

@@ -24,7 +24,7 @@ Utvecklat av **[Lentzit AB](https://lentzit.se)** · Licens: **GPL-2.0-or-later*
 
 ## Installation
 
-1. Ladda ner `presentkort-swish-1.0.1.zip` från [Releases](https://github.com/lentzit/presentkort-swish/releases).
+1. Ladda ner `presentkort-swish-1.0.2.zip` från [Releases](https://github.com/lentzit/presentkort-swish/releases).
 2. Gå till **Tillägg → Lägg till nytt → Ladda upp tillägg** i WordPress och välj `.zip`-filen.
 3. Aktivera **Presentkort (Swish & PDF)**.
 4. Gå till **Presentkort → Inställningar** och fyll i ditt **Swishnummer** samt övriga uppgifter.

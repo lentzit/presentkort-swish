@@ -4,7 +4,7 @@ Tags: presentkort, swish, gift-card, pdf, email
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,11 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 
 == Changelog ==
 
+= 1.0.2 =
+* Köpdialogen suddar presentkortskoden i Swish-steget, både i kodrutan och i raden Meddelande. QR-koden fungerar som tidigare. Koden visas i klartext i PDF, e-post och adminlistan efter bekräftelse.
+* The purchase dialog blurs the gift card code in the Swish step, both in the code box and in the Meddelande row. The QR code is unchanged. The code is shown in clear text in the PDF, email and admin list after confirmation.
+* Texten säger nu att koden gäller först när betalningen är bekräftad av oss.
+
 = 1.0.1 =
 * Förberedelse inför publik distribution: säkerhetsfil, WordPress.org-readme, licensnoter för tredjepart och utkast till skärmdumpar.
 * Integritetspolicyns URL begränsas till http/https.
@@ -87,6 +92,9 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 * Första utgåvan.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Presentkortskoden visas suddig i Swish-steget tills betalningen är bekräftad.
 
 = 1.0.1 =
 Manuell betalningsbekräftelse är nu standard. Nya köp skickar ingen giltig PDF förrän du markerar ordern som betald.

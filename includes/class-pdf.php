@@ -57,6 +57,8 @@ class PKS_PDF {
 		$title    = PKS_Settings::card_title();
 		$subtitle = PKS_Settings::card_subtitle();
 		$logo     = PKS_Settings::local_logo_path();
+		$ink      = PKS_Settings::color_rgb( 'color_text' );
+		$heading  = PKS_Settings::color_rgb( 'color_heading' );
 
 		$pdf = new PKS_TFPDF( 'L', 'mm', 'A5' ); // 210 x 148 mm.
 		$pdf->SetAutoPageBreak( false );
@@ -117,7 +119,7 @@ class PKS_PDF {
 			$start_y = ( $H - $block_h - $extra_h ) / 2 + $lh * 0.72;
 
 			$pdf->SetFont( 'MontserratLight', '', $fit['size'] );
-			$pdf->SetTextColor( ...self::INK );
+			$pdf->SetTextColor( ...$heading );
 			$spacing = 1 === count( $lines ) ? min( $fit['size'] * 0.14, 2.2 ) : 0;
 			foreach ( $lines as $idx => $line ) {
 				$ly = $start_y + $idx * $lh;
@@ -180,7 +182,7 @@ class PKS_PDF {
 		$vx = $x + 27;
 		foreach ( $rows as $r ) {
 			$pdf->SetFont( 'OpenSans', '', 9.5 );
-			$pdf->SetTextColor( ...self::INK );
+			$pdf->SetTextColor( ...$ink );
 			$pdf->Text( $x, $y, $r[0] );
 			if ( 'code' === $r[2] ) {
 				$pdf->SetFont( 'Mono', 'B', 12 );

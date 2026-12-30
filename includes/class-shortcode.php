@@ -36,6 +36,7 @@ class PKS_Shortcode {
 	private static function enqueue() {
 		self::register();
 		wp_enqueue_style( 'presentkort-swish' );
+		wp_add_inline_style( 'presentkort-swish', PKS_Settings::color_css() );
 		wp_enqueue_script( 'presentkort-swish' );
 	}
 

@@ -51,6 +51,19 @@ class PKS_Admin {
 .pks-admin .pks-logo-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pks-admin .pks-logo-preview{margin-top:8px}.pks-admin .pks-logo-preview img{max-height:64px;max-width:220px;border:1px solid #dcdcde;padding:4px;background:#fff}'
 		);
 
+		if ( false !== strpos( (string) $hook, self::SLUG . '-installningar' ) ) {
+			wp_enqueue_style( 'wp-color-picker' );
+			wp_enqueue_script( 'wp-color-picker' );
+			wp_add_inline_style(
+				'pks-admin',
+				'.pks-admin .pks-color-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pks-admin .pks-contrast{margin:8px 0 0}.pks-admin .pks-contrast-warn{color:#8a4b08;font-weight:600}.pks-admin .pks-contrast-ok{color:#1e6b34}'
+			);
+			wp_add_inline_script(
+				'wp-color-picker',
+				self::contrast_script()
+			);
+		}
+
 		if ( false !== strpos( (string) $hook, self::SLUG . '-installningar' ) && function_exists( 'wp_enqueue_media' ) ) {
 			wp_enqueue_media();
 			wp_register_script( 'pks-admin-media', false, array( 'jquery' ), PKS_VERSION, true );
@@ -82,6 +95,73 @@ class PKS_Admin {
 })(jQuery);"
 			);
 		}
+	}
+
+	/** Live kontrastkontroll i inställningarna. Varnar bara, blockerar inte sparning. */
+	private static function contrast_script() {
+		return <<<'JS'
+(function($){
+  function channel(c){ c=c/255; return c<=0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); }
+  function luminance(hex){
+    hex = String(hex||'').replace('#','');
+    if(hex.length===3){ hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2]; }
+    if(!/^[0-9a-fA-F]{6}$/.test(hex)) return null;
+    var r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16);
+    return 0.2126*channel(r)+0.7152*channel(g)+0.0722*channel(b);
+  }
+  function ratio(a,b){
+    var l1=luminance(a), l2=luminance(b);
+    if(l1===null || l2===null) return null;
+    var hi=Math.max(l1,l2), lo=Math.min(l1,l2);
+    return (hi+0.05)/(lo+0.05);
+  }
+  function paint(id, text, warn){
+    var el=document.getElementById(id);
+    if(!el) return;
+    el.textContent=text;
+    el.className='pks-contrast '+(warn?'pks-contrast-warn':'pks-contrast-ok');
+  }
+  function current(id){
+    var input=document.getElementById(id);
+    return input ? input.value : '';
+  }
+  function update(){
+    var bg='#f7f4f0';
+    var text=ratio(current('color_text'), bg);
+    var heading=ratio(current('color_heading'), bg);
+    var dot=ratio('#ffffff', current('color_accent'));
+    if(text!==null){
+      paint('pks-contrast-text', 'Text mot sidbakgrund: '+text.toFixed(2)+':1.'+(text<4.5?' Varning: kontrasten är under 4,5:1.':' Kontrasten uppfyller 4,5:1.'), text<4.5);
+    }
+    if(heading!==null){
+      var headingWarn = heading<4.5;
+      var headingMsg = 'Rubrik mot sidbakgrund: '+heading.toFixed(2)+':1.';
+      if(heading<3){ headingMsg += ' Varning: kontrasten är under 3:1 även för stora rubriker.'; }
+      else if(heading<4.5){ headingMsg += ' Varning: kontrasten är under 4,5:1. Stora rubriker som Presentkort kräver minst 3:1.'; }
+      else { headingMsg += ' Kontrasten uppfyller 4,5:1.'; }
+      paint('pks-contrast-heading', headingMsg, headingWarn);
+    }
+    if(dot!==null){
+      paint('pks-contrast-accent', 'Siffra mot punktfärg: '+dot.toFixed(2)+':1.'+(dot<4.5?' Varning: kontrasten är under 4,5:1.':' Kontrasten uppfyller 4,5:1.'), dot<4.5);
+    }
+  }
+  $(function(){
+    $('.pks-color').wpColorPicker({
+      change: function(){ setTimeout(update, 0); },
+      clear: function(){ setTimeout(update, 0); }
+    });
+    $('.pks-reset-color').on('click', function(e){
+      e.preventDefault();
+      var id=$(this).data('target');
+      var def=$(this).data('default');
+      $('#'+id).wpColorPicker('color', def);
+      update();
+    });
+    $('.pks-color').on('change input', update);
+    update();
+  });
+})(jQuery);
+JS;
 	}
 
 	private static function guard( $action ) {
@@ -298,6 +378,10 @@ class PKS_Admin {
 		$new['delete_on_uninstall'] = empty( $in['delete_on_uninstall'] ) ? 0 : 1;
 		$mode                       = isset( $in['delivery_mode'] ) ? sanitize_key( (string) $in['delivery_mode'] ) : 'manual';
 		$new['delivery_mode']       = 'direct' === $mode ? 'direct' : 'manual';
+		foreach ( PKS_Settings::color_defaults() as $color_key => $color_default ) {
+			$hex               = sanitize_hex_color( isset( $in[ $color_key ] ) ? (string) $in[ $color_key ] : '' );
+			$new[ $color_key ] = $hex ? $hex : $color_default;
+		}
 
 		update_option( PKS_Settings::OPTION, $new, false );
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '-installningar&pks_msg=saved' ) );
@@ -329,6 +413,32 @@ class PKS_Admin {
   <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
     <input type="hidden" name="action" value="pks_settings">
     <?php wp_nonce_field( 'pks_settings' ); ?>
+
+    <h2>Utseende</h2>
+    <table class="form-table" role="presentation">
+      <?php
+      $color_fields = array(
+      	'color_text'    => array( 'Textfärg', 'Brödtext på köpsidan och i köpdialogen.', 'pks-contrast-text' ),
+      	'color_heading' => array( 'Rubrikfärg', 'Rubriker som Presentkort, Betala med Swish och Välj belopp.', 'pks-contrast-heading' ),
+      	'color_accent'  => array( 'Punktfärg', 'Numrerade stegcirklar (1, 2, 3) och andra punktmarkörer.', 'pks-contrast-accent' ),
+      );
+      $color_defaults = PKS_Settings::color_defaults();
+      foreach ( $color_fields as $color_key => $color_meta ) :
+      	$color_value = PKS_Settings::color( $color_key );
+      	?>
+      <tr>
+        <th scope="row"><label for="<?php echo esc_attr( $color_key ); ?>"><?php echo esc_html( $color_meta[0] ); ?></label></th>
+        <td>
+          <div class="pks-color-row">
+            <input type="text" class="pks-color" name="<?php echo esc_attr( $color_key ); ?>" id="<?php echo esc_attr( $color_key ); ?>" value="<?php echo esc_attr( $color_value ); ?>" data-default-color="<?php echo esc_attr( $color_defaults[ $color_key ] ); ?>">
+            <button type="button" class="button pks-reset-color" data-target="<?php echo esc_attr( $color_key ); ?>" data-default="<?php echo esc_attr( $color_defaults[ $color_key ] ); ?>">Återställ standard</button>
+          </div>
+          <p class="description"><?php echo esc_html( $color_meta[1] ); ?> Standard: <code><?php echo esc_html( $color_defaults[ $color_key ] ); ?></code>.</p>
+          <p class="pks-contrast" id="<?php echo esc_attr( $color_meta[2] ); ?>" aria-live="polite"></p>
+        </td>
+      </tr>
+      <?php endforeach; ?>
+    </table>
 
     <h2>Utseende på kortet och i PDF:en</h2>
     <table class="form-table" role="presentation">

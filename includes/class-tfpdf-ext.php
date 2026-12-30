@@ -23,6 +23,59 @@ class PKS_TFPDF extends tFPDF {
 		$this->spaced_text( $txt, $cx - $w / 2, $y, $spacing_pt );
 	}
 
+	/** Delar text i rader som får plats i $w mm. Ord bryts aldrig mitt itu. */
+	public function wrap_words( $txt, $w ) {
+		$words = preg_split( '/\s+/u', trim( (string) $txt ) );
+		$lines = array();
+		$cur   = '';
+		foreach ( $words as $word ) {
+			if ( '' === $word ) {
+				continue;
+			}
+			$try = '' === $cur ? $word : $cur . ' ' . $word;
+			if ( '' === $cur || $this->GetStringWidth( $try ) <= $w ) {
+				$cur = $try;
+			} else {
+				$lines[] = $cur;
+				$cur     = $word;
+			}
+		}
+		if ( '' !== $cur ) {
+			$lines[] = $cur;
+		}
+		return $lines;
+	}
+
+	/**
+	 * Kortrubrik som ryms i $w mm utan att bryta inne i ett ord.
+	 *
+	 * @return array{size:float,lh:float,lines:array}
+	 */
+	public function fit_title( $txt, $family, $style, $w, $h, $max, $min ) {
+		$floor = min( $min, 6 );
+		for ( $size = $max; $size >= $floor; $size -= 0.5 ) {
+			$this->SetFont( $family, $style, $size );
+			$lh    = $size * 0.5;
+			$lines = $this->wrap_words( $txt, $w );
+			$fits  = count( $lines ) * $lh <= $h;
+			foreach ( $lines as $line ) {
+				if ( $this->GetStringWidth( $line ) > $w ) {
+					$fits = false;
+					break;
+				}
+			}
+			if ( $fits ) {
+				return array( 'size' => $size, 'lh' => $lh, 'lines' => $lines );
+			}
+		}
+		$this->SetFont( $family, $style, $floor );
+		return array(
+			'size'  => $floor,
+			'lh'    => $floor * 0.5,
+			'lines' => $this->wrap_words( $txt, $w ),
+		);
+	}
+
 	/** Delar text i rader som får plats i $w mm. Mycket långa ord bryts per tecken. */
 	public function wrap_lines( $txt, $w ) {
 		$words = preg_split( '/\s+/u', trim( (string) $txt ) );

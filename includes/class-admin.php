@@ -130,6 +130,7 @@ class PKS_Admin {
     var text=ratio(current('color_text'), bg);
     var heading=ratio(current('color_heading'), bg);
     var dot=ratio('#ffffff', current('color_accent'));
+    var button=ratio(current('color_button_text'), current('color_button'));
     if(text!==null){
       paint('pks-contrast-text', 'Text mot sidbakgrund: '+text.toFixed(2)+':1.'+(text<4.5?' Varning: kontrasten är under 4,5:1.':' Kontrasten uppfyller 4,5:1.'), text<4.5);
     }
@@ -143,6 +144,9 @@ class PKS_Admin {
     }
     if(dot!==null){
       paint('pks-contrast-accent', 'Siffra mot punktfärg: '+dot.toFixed(2)+':1.'+(dot<4.5?' Varning: kontrasten är under 4,5:1.':' Kontrasten uppfyller 4,5:1.'), dot<4.5);
+    }
+    if(button!==null){
+      paint('pks-contrast-button', 'Knapptext mot knappfärg: '+button.toFixed(2)+':1.'+(button<4.5?' Varning: kontrasten är under 4,5:1.':' Kontrasten uppfyller 4,5:1.'), button<4.5);
     }
   }
   $(function(){
@@ -420,7 +424,9 @@ JS;
       $color_fields = array(
       	'color_text'    => array( 'Textfärg', 'Brödtext på köpsidan och i köpdialogen.', 'pks-contrast-text' ),
       	'color_heading' => array( 'Rubrikfärg', 'Rubriker som Presentkort, Betala med Swish och Välj belopp.', 'pks-contrast-heading' ),
-      	'color_accent'  => array( 'Punktfärg', 'Numrerade stegcirklar (1, 2, 3) och andra punktmarkörer.', 'pks-contrast-accent' ),
+      	'color_accent'      => array( 'Punktfärg', 'Numrerade stegcirklar (1, 2, 3) och andra punktmarkörer.', 'pks-contrast-accent' ),
+      	'color_button'      => array( 'Knappfärg', 'Primära knappar, konturknappar och vald beloppsram. Hover blir en mörkare nyans.', '' ),
+      	'color_button_text' => array( 'Knappens textfärg', 'Text på primära knappar.', 'pks-contrast-button' ),
       );
       $color_defaults = PKS_Settings::color_defaults();
       foreach ( $color_fields as $color_key => $color_meta ) :
@@ -434,7 +440,9 @@ JS;
             <button type="button" class="button pks-reset-color" data-target="<?php echo esc_attr( $color_key ); ?>" data-default="<?php echo esc_attr( $color_defaults[ $color_key ] ); ?>">Återställ standard</button>
           </div>
           <p class="description"><?php echo esc_html( $color_meta[1] ); ?> Standard: <code><?php echo esc_html( $color_defaults[ $color_key ] ); ?></code>.</p>
+          <?php if ( '' !== $color_meta[2] ) : ?>
           <p class="pks-contrast" id="<?php echo esc_attr( $color_meta[2] ); ?>" aria-live="polite"></p>
+          <?php endif; ?>
         </td>
       </tr>
       <?php endforeach; ?>

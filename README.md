@@ -24,7 +24,7 @@ Utvecklat av **[Lentzit AB](https://lentzit.se)** · Licens: **GPL-2.0-or-later*
 
 ## Installation
 
-1. Ladda ner `presentkort-swish-1.0.3.zip` från [Releases](https://github.com/lentzit/presentkort-swish/releases).
+1. Ladda ner `presentkort-swish-1.0.4.zip` från [Releases](https://github.com/lentzit/presentkort-swish/releases).
 2. Gå till **Tillägg → Lägg till nytt → Ladda upp tillägg** i WordPress och välj `.zip`-filen.
 3. Aktivera **Presentkort (Swish & PDF)**.
 4. Gå till **Presentkort → Inställningar** och fyll i ditt **Swishnummer** samt övriga uppgifter.
@@ -71,6 +71,7 @@ Exempel:
 
 Under **Presentkort → Inställningar** styr du allt utan att röra kod:
 
+- **Utseende:** Textfärg, rubrikfärg, punktfärg, knappfärg och knappens textfärg med WordPress färgväljare, återställning till standard och live WCAG-kontrastkontroll. Knappfärgen används på primära knappar, konturknappar och den valda beloppsramen. Text-, rubrik- och punktfärgerna används på köpsidan, i köpdialogen och i PDF:en.
 - **Utseende på kortet och i PDF:en:** Kortrubrik (standard `PRESENTKORT`), valfri underrubrik, valfri egen logotyp (PNG/JPEG från mediabiblioteket) och valfri sidfot.
 - **Leveranssätt:** *Manuell bekräftelse* (standard, även vid uppgradering från 1.0.0) eller *Direkt leverans*.
 - **Företag & Swish:** Företagsnamn, Swishnummer, kodprefix (2–6 bokstäver, standard `PK`) och kontaktuppgift vid fel.

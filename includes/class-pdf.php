@@ -111,7 +111,7 @@ class PKS_PDF {
 		if ( ! $has_logo ) {
 			// Typografisk kortrubrik (standard: "PRESENTKORT").
 			$max_w   = 62;
-			$fit     = $pdf->fit_block( $title, 'MontserratLight', '', $max_w, 46, 18, 10 );
+			$fit     = $pdf->fit_title( $title, 'MontserratLight', '', $max_w, 46, 18, 10 );
 			$lines   = $fit['lines'];
 			$lh      = max( $fit['lh'] * 1.15, 6.5 );
 			$block_h = count( $lines ) * $lh;

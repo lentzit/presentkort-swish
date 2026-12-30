@@ -3,6 +3,25 @@
 Alla väsentliga ändringar i **Presentkort (Swish & PDF)** (`presentkort-swish`) dokumenteras i den här filen.  
 Formatet bygger på [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet följer [Semantisk versionshantering](https://semver.org/lang/sv/).
 
+## [1.0.4] - 2026-12-30
+### Tillagt
+- **Knappfärg** och **Knappens textfärg** under Utseende, med färgväljare och **Återställ standard**. Standard är `#7a5c3c` och `#ffffff`.
+- Hover och fokus använder en mörkare nyans av knappfärgen. Fokusringen är kvar. Konturknappar som Tillbaka och den valda beloppsramen använder knappfärgen.
+- Live kontrastkontroll för knapptext mot knappfärg, med varning under 4,5:1. Sparning blockeras inte.
+
+### Ändrat
+- Kortrubriken i sidans förhandsvisning bryts inte mitt i ett ord. Teckenstorleken minskar med kortets bredd (`clamp()` och container-enheter), och `word-break` är avstängt för rubriken.
+- PDF-rubriken bryts bara mellan ord. Om ett ord är för brett minskas teckenstorleken i stället för att ordet delas.
+
+### Added
+- **Button color** and **Button text color** under Appearance, with the color picker and **Återställ standard**. Defaults are `#7a5c3c` and `#ffffff`.
+- Hover uses a darker shade of the button color. The focus ring remains visible. Outline buttons such as Back, and the selected amount border, use the button color.
+- Live contrast check for button text against the button color, with a warning below 4.5:1. Saving is never blocked.
+
+### Changed
+- The card title in the page preview no longer breaks inside a word. The font size shrinks with the card width, and mid-word breaking is disabled for the title.
+- The PDF title wraps only between words. A word that is too wide is scaled down instead of being split.
+
 ## [1.0.3] - 2026-12-30
 ### Tillagt
 - Sektionen **Utseende** under Presentkort → Inställningar med Textfärg, Rubrikfärg och Punktfärg, WordPress färgväljare och **Återställ standard**.

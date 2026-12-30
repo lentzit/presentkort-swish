@@ -77,7 +77,6 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 6. Adminlistan med väntande order och **Markera som betald**.
 7. Inställningen **Leveranssätt**.
 8. Inställningen **Utseende** med färgväljare och kontrastkontroll.
-9. Köpsidan med egna exempel-färger.
 
 == Changelog ==
 

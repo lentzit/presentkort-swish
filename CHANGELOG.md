@@ -3,6 +3,17 @@
 Alla väsentliga ändringar i **Presentkort (Swish & PDF)** (`presentkort-swish`) dokumenteras i den här filen.  
 Formatet bygger på [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet följer [Semantisk versionshantering](https://semver.org/lang/sv/).
 
+## [1.0.2] - 2026-12-30
+### Ändrat
+- I köpdialogens Swish-steg suddas presentkortskoden i rutan **Din unika presentkortskod** och i raden **Meddelande** (`filter: blur(6px)`, `user-select: none`). Den synliga koden är `aria-hidden`, med en skärmläsartext om att koden skickas med e-post när betalningen är bekräftad. Swish-QR är oförändrad. Koden visas i klartext i PDF, e-post och adminlistan efter bekräftelse.
+- Meningsbytet: ”Den gäller som presentkort först när betalningen är bekräftad av oss.”
+- Version 1.0.2.
+
+### Changed
+- In the purchase dialog Swish step, the gift card code is blurred in the unique-code box and in the Meddelande row (`filter: blur(6px)`, `user-select: none`). The visible code is `aria-hidden`, with a screen-reader sentence that the code is sent by email when the payment is confirmed. The Swish QR is unchanged. The code is shown in clear text in the PDF, email and admin list after confirmation.
+- The sentence now says the code is valid as a gift card only when the payment has been confirmed by us.
+- Version 1.0.2.
+
 ## [1.0.1] - 2026-12-29
 ### Tillagt
 - Inställningen **Leveranssätt** med **Manuell bekräftelse** (standard) och **Direkt leverans**.

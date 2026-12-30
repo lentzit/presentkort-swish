@@ -71,7 +71,7 @@ Exempel:
 
 Under **Presentkort → Inställningar** styr du allt utan att röra kod:
 
-- **Utseende:** Textfärg, rubrikfärg och punktfärg med WordPress färgväljare, återställning till standard och live WCAG-kontrastkontroll. Färgerna används på köpsidan, i köpdialogen och i PDF:en.
+- **Utseende:** Textfärg, rubrikfärg, punktfärg, knappfärg och knappens textfärg med WordPress färgväljare, återställning till standard och live WCAG-kontrastkontroll. Knappfärgen används på primära knappar, konturknappar och den valda beloppsramen. Text-, rubrik- och punktfärgerna används på köpsidan, i köpdialogen och i PDF:en.
 - **Utseende på kortet och i PDF:en:** Kortrubrik (standard `PRESENTKORT`), valfri underrubrik, valfri egen logotyp (PNG/JPEG från mediabiblioteket) och valfri sidfot.
 - **Leveranssätt:** *Manuell bekräftelse* (standard, även vid uppgradering från 1.0.0) eller *Direkt leverans*.
 - **Företag & Swish:** Företagsnamn, Swishnummer, kodprefix (2–6 bokstäver, standard `PK`) och kontaktuppgift vid fel.

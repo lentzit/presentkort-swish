@@ -4,7 +4,7 @@ Tags: presentkort, swish, gift-card, pdf, email
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,10 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 
 == Changelog ==
 
+= 1.0.3 =
+* Ny sektion Utseende med Textfärg, Rubrikfärg och Punktfärg. Standardvärdena är samma som tidigare. Kontrastvarning visas i inställningarna utan att blockera sparning.
+* New Appearance section with text, heading and accent colors. Defaults match the previous look. Contrast warnings are shown in settings and never block saving.
+
 = 1.0.2 =
 * Köpdialogen suddar presentkortskoden i Swish-steget, både i kodrutan och i raden Meddelande. QR-koden fungerar som tidigare. Koden visas i klartext i PDF, e-post och adminlistan efter bekräftelse.
 * The purchase dialog blurs the gift card code in the Swish step, both in the code box and in the Meddelande row. The QR code is unchanged. The code is shown in clear text in the PDF, email and admin list after confirmation.
@@ -92,6 +96,9 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 * Första utgåvan.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Du kan nu välja text-, rubrik- och punktfärg för köpsidan.
 
 = 1.0.2 =
 Presentkortskoden visas suddig i Swish-steget tills betalningen är bekräftad.

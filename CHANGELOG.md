@@ -3,6 +3,17 @@
 Alla väsentliga ändringar i **Presentkort (Swish & PDF)** (`presentkort-swish`) dokumenteras i den här filen.  
 Formatet bygger på [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet följer [Semantisk versionshantering](https://semver.org/lang/sv/).
 
+## [1.0.3] - 2026-12-30
+### Tillagt
+- Sektionen **Utseende** under Presentkort → Inställningar med Textfärg, Rubrikfärg och Punktfärg, WordPress färgväljare och **Återställ standard**.
+- Live kontrastkontroll (WCAG) med svensk varning under 4,5:1, eller 3:1 för stora rubriker. Sparning blockeras inte.
+- Rubrikfärg och Textfärg används också i PDF-presentkortet. Standardfärgerna är oförändrade.
+
+### Added
+- **Utseende** settings for text, heading and accent colors, using the WordPress color picker and a reset-to-default action.
+- Live WCAG contrast checks with a Swedish warning below 4.5:1, or 3:1 for large headings. Saving is never blocked.
+- Heading and text colors also apply to the PDF gift card. Default colors are unchanged.
+
 ## [1.0.2] - 2026-12-30
 ### Ändrat
 - I köpdialogens Swish-steg suddas presentkortskoden i rutan **Din unika presentkortskod** och i raden **Meddelande** (`filter: blur(6px)`, `user-select: none`). Den synliga koden är `aria-hidden`, med en skärmläsartext om att koden skickas med e-post när betalningen är bekräftad. Swish-QR är oförändrad. Koden visas i klartext i PDF, e-post och adminlistan efter bekräftelse.

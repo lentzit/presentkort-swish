@@ -33,6 +33,45 @@ class PKS_Settings {
 			'privacy_url'         => '',
 			'delete_on_uninstall' => 0,
 			'delivery_mode'       => 'manual',
+			'color_text'          => '#1c1c1c',
+			'color_heading'       => '#1c1c1c',
+			'color_accent'        => '#7a5c3c',
+		);
+	}
+
+	/** Standardfärger från köpsidans CSS. */
+	public static function color_defaults() {
+		return array(
+			'color_text'    => '#1c1c1c',
+			'color_heading' => '#1c1c1c',
+			'color_accent'  => '#7a5c3c',
+		);
+	}
+
+	/** Hexfärg, eller standardvärdet om värdet saknas eller är ogiltigt. */
+	public static function color( $key ) {
+		$defaults = self::color_defaults();
+		$default  = isset( $defaults[ $key ] ) ? $defaults[ $key ] : '#1c1c1c';
+		$hex      = sanitize_hex_color( (string) self::get( $key ) );
+		return $hex ? $hex : $default;
+	}
+
+	/** RGB-trippel för PDF. */
+	public static function color_rgb( $key ) {
+		$hex = ltrim( self::color( $key ), '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		return array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
+	}
+
+	/** CSS-variabler för köpsidan, scopade till #pks-root. */
+	public static function color_css() {
+		return sprintf(
+			'#pks-root{--pks-text:%1$s;--pks-heading:%2$s;--pks-dot:%3$s;}',
+			self::color( 'color_text' ),
+			self::color( 'color_heading' ),
+			self::color( 'color_accent' )
 		);
 	}
 

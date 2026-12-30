@@ -24,6 +24,8 @@ Standardläget **Manuell bekräftelse** skickar ingen PDF förrän butiken har k
 * Leveranssätt: manuell bekräftelse (standard) eller direkt leverans.
 * Adminlista för avstämning: Ej matchad, Väntar på bekräftelse, Matchad, Använd, Avvisad. Markera som betald, avvisa, sök, anteckningar, skicka PDF igen och CSV-export.
 * Inställningar för kortrubrik, underrubrik, logotyp, belopp, villkor, Swishnummer och e-post.
+* Utseende: textfärg, rubrikfärg och punktfärg med WordPress färgväljare, återställning och live WCAG-kontrastkontroll. Färgerna används på sidan, i dialogen och i PDF:en.
+* Appearance: text, heading and accent colors with a WordPress color picker, reset and a live WCAG contrast check, applied to the page, the dialog and the PDF.
 * Sidcache-vänligt: nonce hämtas färskt via REST när dialogen öppnas.
 
 = Betalning kontrolleras manuellt =
@@ -74,6 +76,8 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 5. Genererat PDF-presentkort (A5 liggande).
 6. Adminlistan med väntande order och **Markera som betald**.
 7. Inställningen **Leveranssätt**.
+8. Inställningen **Utseende** med färgväljare och kontrastkontroll.
+9. Köpsidan med egna exempel-färger.
 
 == Changelog ==
 

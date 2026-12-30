@@ -4,7 +4,7 @@ Tags: presentkort, swish, gift-card, pdf, email
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,8 @@ Standardläget **Manuell bekräftelse** skickar ingen PDF förrän butiken har k
 * Leveranssätt: manuell bekräftelse (standard) eller direkt leverans.
 * Adminlista för avstämning: Ej matchad, Väntar på bekräftelse, Matchad, Använd, Avvisad. Markera som betald, avvisa, sök, anteckningar, skicka PDF igen och CSV-export.
 * Inställningar för kortrubrik, underrubrik, logotyp, belopp, villkor, Swishnummer och e-post.
+* Utseende: textfärg, rubrikfärg, punktfärg, knappfärg och knappens textfärg med WordPress färgväljare, återställning och live WCAG-kontrastkontroll.
+* Appearance: text, heading, accent, button and button text colors with a WordPress color picker, reset and a live WCAG contrast check.
 * Sidcache-vänligt: nonce hämtas färskt via REST när dialogen öppnas.
 
 = Betalning kontrolleras manuellt =
@@ -77,6 +79,10 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 
 == Changelog ==
 
+= 1.0.4 =
+* Ny inställning Knappfärg och Knappens textfärg. Standard är #7a5c3c och vitt. Hover blir en mörkare nyans av knappfärgen, och fokusringen syns. Kortrubriken i förhandsvisningen bryts inte längre mitt i ett ord.
+* New Button color and Button text color settings. Defaults stay #7a5c3c and white. Hover is a darker shade of the button color, and the focus ring stays visible. The card title in the preview no longer breaks inside a word.
+
 = 1.0.3 =
 * Ny sektion Utseende med Textfärg, Rubrikfärg och Punktfärg. Standardvärdena är samma som tidigare. Kontrastvarning visas i inställningarna utan att blockera sparning.
 * New Appearance section with text, heading and accent colors. Defaults match the previous look. Contrast warnings are shown in settings and never block saving.
@@ -96,6 +102,9 @@ PDF:en skapas tillfälligt för e-postutskicket och raderas därefter. Presentko
 * Första utgåvan.
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+Du kan nu välja knappfärg och knappens textfärg. Kortrubriken på kortet hålls på en rad när den får plats.
 
 = 1.0.3 =
 Du kan nu välja text-, rubrik- och punktfärg för köpsidan.

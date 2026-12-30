@@ -36,16 +36,34 @@ class PKS_Settings {
 			'color_text'          => '#1c1c1c',
 			'color_heading'       => '#1c1c1c',
 			'color_accent'        => '#7a5c3c',
+			'color_button'        => '#7a5c3c',
+			'color_button_text'   => '#ffffff',
 		);
 	}
 
 	/** Standardfärger från köpsidans CSS. */
 	public static function color_defaults() {
 		return array(
-			'color_text'    => '#1c1c1c',
-			'color_heading' => '#1c1c1c',
-			'color_accent'  => '#7a5c3c',
+			'color_text'        => '#1c1c1c',
+			'color_heading'     => '#1c1c1c',
+			'color_accent'      => '#7a5c3c',
+			'color_button'      => '#7a5c3c',
+			'color_button_text' => '#ffffff',
 		);
+	}
+
+	/** Mörkare nyans av knappfärgen för hover. Standardknappen behåller #5f4630. */
+	public static function button_hover_color() {
+		$hex = self::color( 'color_button' );
+		if ( '#7a5c3c' === strtolower( $hex ) ) {
+			return '#5f4630';
+		}
+		$rgb = self::color_rgb( 'color_button' );
+		$out = '#';
+		foreach ( $rgb as $channel ) {
+			$out .= str_pad( dechex( (int) round( $channel * 0.78 ) ), 2, '0', STR_PAD_LEFT );
+		}
+		return $out;
 	}
 
 	/** Hexfärg, eller standardvärdet om värdet saknas eller är ogiltigt. */
@@ -68,10 +86,13 @@ class PKS_Settings {
 	/** CSS-variabler för köpsidan, scopade till #pks-root. */
 	public static function color_css() {
 		return sprintf(
-			'#pks-root{--pks-text:%1$s;--pks-heading:%2$s;--pks-dot:%3$s;}',
+			'#pks-root{--pks-text:%1$s;--pks-heading:%2$s;--pks-dot:%3$s;--pks-btn:%4$s;--pks-btn-text:%5$s;--pks-btn-hover:%6$s;}',
 			self::color( 'color_text' ),
 			self::color( 'color_heading' ),
-			self::color( 'color_accent' )
+			self::color( 'color_accent' ),
+			self::color( 'color_button' ),
+			self::color( 'color_button_text' ),
+			self::button_hover_color()
 		);
 	}
 

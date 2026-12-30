@@ -121,6 +121,10 @@ Utkast med påhittade demodata (företag **Exempelföretaget AB**, Swish **123 4
 
 ![Inställningen Leveranssätt](.wordpress-org/screenshot-7.png)
 
+**8. Inställningen Utseende med färgväljare och kontrastkontroll**
+
+![Inställningen Utseende med färgväljare och kontrastkontroll](.wordpress-org/screenshot-8.png)
+
 
 ---
 
